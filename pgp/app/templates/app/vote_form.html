@@ -3,48 +3,42 @@
 {% block title %}pGP - Avstemming{% endblock %}
 
 {% block content %}
-<div id="vote-container" class="max-w-5xl mx-auto px-4 md:px-0 py-10 space-y-8">
+<div id="vote-container" class="space-y-8 py-2">
     
     <!-- Header -->
-    <header class="text-center space-y-4">
-        <div class="w-16 h-16 bg-purple-500/10 text-purple-500 rounded-3xl flex items-center justify-center text-3xl mx-auto mb-4">
-            <i class="fas fa-list-ol"></i>
-        </div>
-        <h1 class="text-3xl font-black uppercase tracking-tight">Avstemming</h1>
-        <p class="text-xs font-bold uppercase tracking-widest opacity-40">Fordel poeng til dine 10 favorittar</p>
-        <div class="p-4 bg-indigo-500/5 rounded-2xl inline-block border border-indigo-500/10">
-            <p class="text-[10px] font-bold uppercase tracking-widest text-indigo-400">Reglar: Du må velge nøyaktig 10 ulike songar og poengsummar.</p>
-        </div>
+    <header class="pb-4 border-b border-[var(--border-color)] space-y-1">
+        <h1 class="text-2xl font-semibold text-[var(--text-primary)]">Avstemming</h1>
+        <p class="text-sm text-[var(--text-secondary)]">Fordel poeng til dine 10 favorittar. Du må velje 10 ulike låtar og poengsummar.</p>
     </header>
 
-    <!-- View Mode Switcher -->
-    <div class="flex items-center justify-center p-1.5 bg-gray-200/80 dark:bg-slate-800/90 rounded-2xl max-w-sm mx-auto border border-gray-300/50 dark:border-gray-700/60 shadow-inner">
-        <button type="button" id="mode-dropdown-btn" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-md">
-            <i class="fas fa-list-ul"></i> Dropdown
+    <!-- View Mode Switcher (plain text tabs) -->
+    <div class="flex items-center gap-6 border-b border-[var(--border-color)]">
+        <button type="button" id="mode-dropdown-btn" class="pb-2.5 -mb-px text-sm font-semibold border-b-2 border-[var(--accent-primary)] text-[var(--text-primary)] transition-colors">
+            Nedtrekksliste
         </button>
-        <button type="button" id="mode-drag-btn" class="flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
-            <i class="fas fa-grip-vertical"></i> Dra og slipp
+        <button type="button" id="mode-drag-btn" class="pb-2.5 -mb-px text-sm font-medium border-b-2 border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+            Dra og slipp
         </button>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-start">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
         <!-- Main Form -->
         <div id="main-vote-col" class="lg:col-span-2 space-y-4">
             <form method="post" id="voteForm">
                 {% csrf_token %}
                 
                 <!-- View 1: Standard Dropdown View -->
-                <div id="dropdown-view" class="space-y-3">
+                <div id="dropdown-view" class="divide-y divide-[var(--border-color)] border-b border-[var(--border-color)]">
                     {% for song in songs %}
-                    <div class="vote-row card !p-4 !rounded-2xl transition-all duration-200 border-l-4 border-transparent hover:border-indigo-500">
+                    <div class="vote-row py-3.5">
                         <div class="flex items-center justify-between gap-4">
                             <div class="min-w-0 flex-grow">
-                                <label for="track-{{ song.id }}" class="block text-sm font-bold truncate">{{ song.artist }}</label>
-                                <span class="text-xs opacity-50 truncate block">{{ song.title }}</span>
+                                <label for="track-{{ song.id }}" class="block text-sm font-medium text-[var(--text-primary)] truncate">{{ song.artist }}</label>
+                                <span class="text-[13px] text-[var(--text-secondary)] truncate block">{{ song.title }}</span>
                             </div>
                             <div class="flex-shrink-0">
                                 <select name="track-{{ song.id }}" id="track-{{ song.id }}" data-song-name="{{ song.title }}" data-song-artist="{{ song.artist }}"
-                                        class="bg-gray-50 dark:bg-slate-900 border border-gray-100 dark:border-gray-800 rounded-xl px-4 py-2.5 text-xs font-bold focus:border-indigo-500 outline-none w-20 text-center cursor-pointer transition-colors">
+                                        class="border border-[var(--border-color)] px-3 py-2 text-sm font-medium outline-none w-20 text-center cursor-pointer" style="background: var(--bg-app); color: var(--text-primary); border-radius: 3px;">
                                     <option value="">0</option>
                                     {% for i in score_range %}
                                     <option value="{{ i }}">{{ i }}</option>
@@ -58,45 +52,33 @@
 
                 <!-- View 2: Drag & Drop View -->
                 <div id="drag-view" class="hidden space-y-6">
-                    <!-- Helper Instruction banner -->
-                    <div class="p-3 bg-indigo-500/10 border border-indigo-500/20 rounded-2xl flex items-center justify-between gap-3 text-xs">
-                        <span class="flex items-center gap-2 text-indigo-400 font-medium">
-                            <i class="fas fa-info-circle text-indigo-500"></i>
-                            Dra låtane inn på poengtavla. Eksisterande låtar forskyv seg automatisk!
-                        </span>
-                        <button type="button" id="clear-all-drag-btn" class="text-[11px] font-bold text-red-400 hover:text-red-300 underline cursor-pointer">
+                    <div class="flex items-center justify-between gap-3 text-[13px] text-[var(--text-secondary)]">
+                        <span>Dra låtane inn på poengtavla. Eksisterande låtar flyttar seg automatisk.</span>
+                        <button type="button" id="clear-all-drag-btn" class="text-[var(--accent-primary)] hover:underline cursor-pointer shrink-0">
                             Tøm alle
                         </button>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <!-- Left Panel: Available Songs -->
-                        <div class="space-y-3 card !p-4 !rounded-3xl border border-gray-200 dark:border-gray-800">
-                            <div class="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-gray-800">
-                                <h3 class="text-xs font-black uppercase tracking-widest opacity-60">Sanger / Låtar</h3>
-                                <span id="drag-unassigned-count" class="text-[11px] font-bold text-indigo-400">0 tilgjengelege</span>
+                        <div class="card space-y-3">
+                            <div class="flex items-center justify-between pb-2 border-b border-[var(--border-color)]">
+                                <h3 class="text-sm font-medium text-[var(--text-primary)]" style="font-family: var(--font-sans);">Låtar</h3>
+                                <span id="drag-unassigned-count" class="text-[13px] text-[var(--text-secondary)]">0 tilgjengelege</span>
                             </div>
-                            <!-- Search box -->
-                            <div class="relative">
-                                <i class="fas fa-search absolute left-3 top-2.5 text-xs opacity-40"></i>
-                                <input type="text" id="drag-song-search" placeholder="Søk låt eller artist..." 
-                                       class="w-full pl-8 pr-3 py-2 text-xs rounded-xl bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-gray-800 focus:outline-none focus:border-indigo-500">
-                            </div>
-                            <!-- Songs Pool Container -->
+                            <input type="text" id="drag-song-search" placeholder="Søk låt eller artist..." 
+                                   class="w-full px-3 py-2 text-sm border border-[var(--border-color)] outline-none focus:border-[var(--accent-primary)]" style="background: var(--bg-app); color: var(--text-primary); border-radius: 3px;">
                             <div id="drag-songs-pool" class="space-y-2 max-h-[520px] overflow-y-auto pr-1">
                                 <!-- JS injects song cards here -->
                             </div>
                         </div>
 
                         <!-- Right Panel: Point Ladder -->
-                        <div class="space-y-3 card !p-4 !rounded-3xl border border-indigo-500/20">
-                            <div class="flex items-center justify-between pb-2 border-b border-gray-100 dark:border-gray-800">
-                                <h3 class="text-xs font-black uppercase tracking-widest opacity-60 flex items-center gap-2">
-                                    <i class="fas fa-trophy text-amber-400"></i> Poengtavle
-                                </h3>
-                                <span id="drag-assigned-count" class="text-[11px] font-bold text-indigo-400">0/10 satt</span>
+                        <div class="card space-y-3">
+                            <div class="flex items-center justify-between pb-2 border-b border-[var(--border-color)]">
+                                <h3 class="text-sm font-medium text-[var(--text-primary)]" style="font-family: var(--font-sans);">Poengtavle</h3>
+                                <span id="drag-assigned-count" class="text-[13px] text-[var(--text-secondary)]">0/10 sett</span>
                             </div>
-                            <!-- Point Slots Container -->
                             <div id="drag-point-ladder" class="space-y-2 max-h-[570px] overflow-y-auto pr-1">
                                 <!-- JS injects 10 point slots here -->
                             </div>
@@ -105,15 +87,14 @@
                 </div>
 
                 <!-- Toast notification for shifted songs -->
-                <div id="drag-toast" class="hidden fixed bottom-6 right-6 z-50 p-4 bg-slate-900 text-white text-xs font-bold rounded-2xl shadow-2xl border border-slate-700 animate-in fade-in slide-in-from-bottom-3 duration-300 flex items-center gap-3">
-                    <i class="fas fa-info-circle text-indigo-400 text-base"></i>
+                <div id="drag-toast" class="hidden fixed bottom-6 right-6 z-50 px-4 py-3 text-sm font-medium border border-[var(--border-color)]" style="background: var(--bg-menu); color: var(--text-primary); border-radius: 3px; box-shadow: var(--shadow-menu);">
                     <span id="drag-toast-msg">Notifikasjon</span>
                 </div>
 
-                <!-- Sticky Mobile Submit (Visible only when 10 selected) -->
-                <div id="submit-section" class="mt-10 animate-in fade-in slide-in-from-bottom-4 duration-500" style="display: none;">
-                    <button type="submit" class="btn btn-primary w-full !rounded-2xl !py-6 text-lg font-black tracking-widest uppercase shadow-2xl shadow-indigo-500/40">
-                        🚀 Send inn mine stemmer!
+                <!-- Submit (Visible only when 10 selected) -->
+                <div id="submit-section" class="mt-8" style="display: none;">
+                    <button type="submit" class="btn btn-primary" style="border-radius: 3px;">
+                        Send inn stemmer
                     </button>
                 </div>
             </form>
@@ -121,22 +102,21 @@
 
         <!-- Sidebar: Point Summary -->
         <div id="sidebar-summary" class="lg:col-span-1 space-y-6 lg:sticky lg:top-24">
-            <section class="card !rounded-3xl border-2 border-indigo-500/20 shadow-2xl">
-                <h3 class="text-xs font-black uppercase tracking-widest opacity-50 mb-6 border-b border-gray-100 dark:border-gray-800 pb-4 flex items-center justify-between">
+            <section class="card space-y-4">
+                <h3 class="text-base font-medium text-[var(--text-primary)] pb-3 border-b border-[var(--border-color)] flex items-center justify-between" style="font-family: var(--font-sans);">
                     <span>Poengfordeling</span>
-                    <span id="score-counter" class="text-indigo-500">0/10</span>
+                    <span id="score-counter" class="text-sm text-[var(--text-secondary)]">0/10</span>
                 </h3>
                 
-                <div id="selected-list" class="space-y-2 min-h-[400px]">
-                    <div id="empty-state" class="flex flex-col items-center justify-center py-20 text-center space-y-4 opacity-20">
-                        <i class="fas fa-music text-3xl"></i>
-                        <p class="text-[10px] uppercase font-bold tracking-widest">Ingen poeng satt enno</p>
+                <div id="selected-list" class="space-y-2 min-h-[300px]">
+                    <div id="empty-state" class="py-8 text-sm text-[var(--text-secondary)]">
+                        Ingen poeng sett enno.
                     </div>
                     <!-- JS will inject items here -->
                 </div>
 
-                 <div id="active-submit" class="hidden pt-6 border-t border-gray-100 dark:border-gray-800 animate-in zoom-in-95 duration-300">
-                    <p class="text-[9px] font-bold text-green-500 uppercase tracking-widest text-center mb-4">🏆 Klar til innsending!</p>
+                 <div id="active-submit" class="hidden pt-4 border-t border-[var(--border-color)]">
+                    <p class="text-sm font-medium text-[var(--accent-primary)]">Klar til innsending.</p>
                 </div>
             </section>
         </div>
@@ -209,8 +189,8 @@
             if (sidebarSummary) sidebarSummary.classList.add('hidden');
             if (mainVoteCol) mainVoteCol.className = 'lg:col-span-3 space-y-4';
 
-            modeDragBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-md';
-            modeDropdownBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white';
+            modeDragBtn.className = 'pb-2.5 -mb-px text-sm font-semibold border-b-2 border-[var(--accent-primary)] text-[var(--text-primary)] transition-colors';
+            modeDropdownBtn.className = 'pb-2.5 -mb-px text-sm font-medium border-b-2 border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors';
             renderDragView();
         } else {
             dragView.classList.add('hidden');
@@ -218,8 +198,8 @@
             if (sidebarSummary) sidebarSummary.classList.remove('hidden');
             if (mainVoteCol) mainVoteCol.className = 'lg:col-span-2 space-y-4';
 
-            modeDropdownBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 bg-indigo-600 text-white shadow-md';
-            modeDragBtn.className = 'flex-1 py-2.5 px-4 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white';
+            modeDropdownBtn.className = 'pb-2.5 -mb-px text-sm font-semibold border-b-2 border-[var(--accent-primary)] text-[var(--text-primary)] transition-colors';
+            modeDragBtn.className = 'pb-2.5 -mb-px text-sm font-medium border-b-2 border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors';
         }
     };
 
@@ -578,7 +558,7 @@
                 slot.innerHTML = `
                     <div class="flex items-center gap-3 min-w-0 flex-grow opacity-40">
                         <span class="text-[11px] font-black px-2.5 py-1 rounded-xl flex-shrink-0 ${badgeStyle}">${badgeText}</span>
-                        <span class="text-xs italic tracking-wide truncate">Slepp ein song her for ${score}p...</span>
+                        <span class="text-sm text-[var(--text-secondary)] truncate">Slepp ei låt her for ${score}p</span>
                     </div>
                 `;
             }

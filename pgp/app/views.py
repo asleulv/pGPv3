@@ -2,6 +2,7 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.utils import timezone
+from django.utils.formats import date_format
 from django.http import HttpResponse
 from datetime import timedelta
 from datetime import datetime
@@ -41,6 +42,8 @@ def home(request):
 
     logged_in_player_stats = None
     chart_data = None
+    hero_status = None
+    hero_round = None
 
     if request.user.is_authenticated:
         try:
@@ -56,6 +59,39 @@ def home(request):
 
             chart_data = get_user_chart_data(player)
 
+            now = timezone.now()
+            current_round = active_rounds.filter(round_finished=False).order_by('end_date').first()
+            if current_round:
+                hero_round = current_round
+                has_song = Song.objects.filter(round=current_round, player=player).exists()
+                start_str = date_format(timezone.localtime(current_round.start_date), r"j. b \k\l. H.i")
+                end_str = date_format(timezone.localtime(current_round.end_date), r"j. b \k\l. H.i")
+
+                if now <= current_round.start_date:
+                    if has_song:
+                        hero_status = f"Du har levert bidrag til {current_round.name}. Røysting opnar {start_str}."
+                    else:
+                        hero_status = f"Hugs frist for å levere låt til {current_round.name}: {start_str}."
+                else:
+                    has_voted = Vote.objects.filter(song__round=current_round, player=player).exists()
+                    if has_song and not has_voted:
+                        if current_round.playlist_released:
+                            hero_status = f"Du har levert bidrag til {current_round.name} – hugs å stemme innan {end_str}."
+                        else:
+                            hero_status = f"Du har levert bidrag til {current_round.name}. Spelelista kjem snart."
+                    elif has_voted:
+                        hero_status = f"Du har stemt i {current_round.name}. Fristen går ut {end_str}."
+                    else:
+                        hero_status = f"Røysting går i {current_round.name} fram til {end_str}."
+            else:
+                stats_list = list(stats)
+                user_rank = next((idx for idx, s in enumerate(stats_list, start=1) if s.player_id == player.id), None)
+                if user_rank:
+                    user_points = stats_list[user_rank - 1].total_points
+                    hero_status = f"Ingen aktiv runde no. Du ligg som nummer {user_rank} i totalsamandraget med {user_points} poeng."
+                else:
+                    hero_status = "Ingen aktiv runde no."
+
         except Player.DoesNotExist:
             logged_in_player_stats = None
             chart_data = None
@@ -67,6 +103,8 @@ def home(request):
         'active_rounds': active_rounds,
         'stats': stats,
         'logged_in_player_stats': logged_in_player_stats,
+        'hero_status': hero_status,
+        'hero_round': hero_round,
         'chart_data': json.dumps(chart_data) if chart_data else None,
         'form_data': form_data,
         'form_chart_json': json.dumps(form_data['chart_data']) if form_data else None,

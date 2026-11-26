@@ -3,66 +3,63 @@
 {% block title %}pGP - Totallista{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto space-y-10 px-4 md:px-0">
-    
+<div class="space-y-6 py-2">
+
     <!-- Header -->
-    <header class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-        <div class="space-y-1 text-center md:text-left">
-            <h1 class="text-3xl md:text-4xl font-extrabold flex items-center justify-center md:justify-start">
-                <i class="fas fa-archive text-indigo-500 mr-4"></i>
-                Totallista
-            </h1>
-            <p id="totalSongsDisplay" class="text-xs font-bold uppercase tracking-widest text-secondary opacity-40">
-                Laster oversikt...
-            </p>
+    <header class="pb-4 border-b border-[var(--border-color)] flex flex-col sm:flex-row sm:items-baseline justify-between gap-3">
+        <div class="space-y-1">
+            <h1 class="text-2xl font-semibold text-[var(--text-primary)]">Totallista</h1>
+            <p id="totalSongsDisplay" class="text-sm text-[var(--text-secondary)]">Lastar oversikt...</p>
         </div>
-        <div class="flex items-center justify-center gap-3">
-             <button id="resetButton" class="btn bg-white dark:bg-slate-800 border border-gray-100 dark:border-gray-800 !rounded-full px-6 py-2.5 !text-xs font-bold hover:shadow-lg transition-all">
-                <i class="fas fa-undo-alt mr-2 text-indigo-500"></i> Nullstill filter
-            </button>
-        </div>
+        <button id="resetButton" class="hidden text-sm font-medium text-[var(--accent-primary)] hover:underline cursor-pointer">
+            Nullstill filter
+        </button>
     </header>
 
-    <!-- Table Card -->
-    <section class="card !p-0 overflow-hidden shadow-2xl">
-        <div class="p-6 md:p-8 bg-gray-50/50 dark:bg-slate-900/30 border-b border-gray-100 dark:border-gray-800 flex flex-col md:flex-row items-center justify-between gap-4">
-            <div class="text-xs font-bold uppercase tracking-tighter opacity-40">
-                <i class="fas fa-filter mr-2"></i> Finn songar i arkivet
-            </div>
-            <!-- Search will be injected here by DataTables or we style the default one -->
-        </div>
-
-        <div class="overflow-x-auto p-4 md:p-8">
-            <table id="songsTable" class="w-full text-left border-separate border-spacing-y-2">
-                <thead>
-                    <tr class="text-[10px] font-bold uppercase tracking-widest opacity-40">
-                        <th class="px-4 py-3">Dato</th>
-                        <th class="px-4 py-3">Artist</th>
-                        <th class="px-4 py-3">Tittel</th>
-                        <th class="px-4 py-3">Levert av</th>
-                        <th class="px-4 py-3">Tema</th>
-                        <th class="px-4 py-3 text-right">Spotify</th>
-                    </tr>
-                </thead>
-                <tbody class="text-sm">
-                    <!-- DataTables will populate -->
-                </tbody>
-            </table>
-        </div>
+    <!-- Table -->
+    <section class="overflow-x-auto">
+        <table id="songsTable" class="w-full text-left border-collapse">
+            <thead>
+                <tr class="text-[13px] font-medium text-[var(--text-secondary)] border-b border-[var(--border-color)]">
+                    <th class="py-3 pr-4">Dato</th>
+                    <th class="py-3 pr-4">Artist</th>
+                    <th class="py-3 pr-4">Tittel</th>
+                    <th class="py-3 pr-4">Levert av</th>
+                    <th class="py-3 pr-4">Tema</th>
+                    <th class="py-3 text-right">Spotify</th>
+                </tr>
+            </thead>
+            <tbody class="text-sm divide-y divide-[var(--border-color)]">
+                <!-- DataTables will populate -->
+            </tbody>
+        </table>
     </section>
 </div>
 
-<!-- DataTables Stuff -->
+<!-- DataTables -->
 <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 
 <script>
+    function formatNorwegianDate(isoDate) {
+        if (!isoDate) return '';
+        const parts = isoDate.split('-');
+        if (parts.length !== 3) return isoDate;
+        const months = ['jan.', 'feb.', 'mars', 'april', 'mai', 'juni', 'juli', 'aug.', 'sep.', 'okt.', 'nov.', 'des.'];
+        const year = parts[0];
+        const monthIdx = parseInt(parts[1], 10) - 1;
+        const day = parseInt(parts[2], 10);
+        if (isNaN(monthIdx) || isNaN(day) || monthIdx < 0 || monthIdx > 11) return isoDate;
+        return `${day}. ${months[monthIdx]} ${year}`;
+    }
+
     $(document).ready(function() {
         var table = $('#songsTable').DataTable({
             processing: true,
             serverSide: true,
             searchDelay: 300,
+            dom: '<"totallista-controls"fl>rt<"totallista-footer"ip>',
             ajax: {
                 url: "{% url 'combined_song_data_view' %}",
                 type: "GET",
@@ -77,15 +74,14 @@
                 }
             },
             columns: [
-                { data: 'dato', render: function(data) { return `<span class="font-mono text-[11px] opacity-60">${data}</span>`; } },
-                { data: 'artist', render: function(data) { return `<span class="font-bold text-secondary">${data}</span>`; } },
-                { data: 'tittel', render: function(data) { return `<span class="opacity-80 italic">${data}</span>`; } },
-                { data: 'levert_av', render: function(data) { 
-                    return `<div class="flex items-center space-x-2"><div class="w-5 h-5 bg-indigo-500/10 text-indigo-500 rounded-full flex items-center justify-center text-[9px] font-bold">${data.slice(0,1).toUpperCase()}</div><span class="text-xs font-semibold">${data}</span></div>`; 
-                }},
-                { data: 'tema', render: function(data) { return `<span class="text-[10px] bg-gray-100 dark:bg-slate-800 px-2 py-1 rounded-lg opacity-60 font-medium">${data || 'Generelt'}</span>`; } },
-                { data: 'spotify', render: function(data) {
-                    return `<div class="text-right"><a href="${data}" target="_blank" class="text-green-500 hover:text-green-400 text-xl"><i class="fab fa-spotify"></i></a></div>`;
+                { data: 'dato', render: function(data) { return `<span class="text-[var(--text-secondary)] whitespace-nowrap">${formatNorwegianDate(data)}</span>`; } },
+                { data: 'artist', render: function(data) { return `<span class="text-[var(--text-primary)]">${data}</span>`; } },
+                { data: 'tittel', render: function(data) { return `<span class="text-[var(--text-primary)]">${data}</span>`; } },
+                { data: 'levert_av', render: function(data) { return `<span class="text-[var(--text-secondary)]">${data}</span>`; } },
+                { data: 'tema', render: function(data) { return `<span class="text-[var(--text-secondary)]">${data || 'Generelt'}</span>`; } },
+                { data: 'spotify', orderable: false, render: function(data) {
+                    if (!data) return '';
+                    return `<div class="text-right"><a href="${data}" target="_blank" class="text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors" aria-label="Opne i Spotify"><i class="fab fa-spotify"></i></a></div>`;
                 }}
             ],
             order: [[0, 'desc']],
@@ -93,15 +89,20 @@
             lengthMenu: [[10, 25, 50], [10, 25, 50]],
             language: {
                 search: "",
-                searchPlaceholder: "Søk i arkivet (min. 3 teikn)...",
+                searchPlaceholder: "Søk i Totallista (min. 3 teikn)...",
                 lengthMenu: "_MENU_ per side",
-                info: "Visar _START_ til _END_ av _TOTAL_",
+                info: "Viser _START_ til _END_ av _TOTAL_",
+                infoEmpty: "Ingen treff",
+                emptyTable: "Ingen bidrag funne.",
+                zeroRecords: "Ingen treff.",
                 paginate: { next: '<i class="fas fa-chevron-right"></i>', previous: '<i class="fas fa-chevron-left"></i>' }
             },
-            drawCallback: function(json) {
+            drawCallback: function() {
                 var api = this.api();
                 var data = api.ajax.json();
-                if (data) $('#totalSongsDisplay').text(`Totalt antall bidrag: ${data.recordsTotal}`);
+                if (data) $('#totalSongsDisplay').text(`${data.recordsTotal} bidrag`);
+                var hasSearch = (api.search() || '').trim().length > 0;
+                $('#resetButton').toggleClass('hidden', !hasSearch);
             }
         });
 
@@ -112,38 +113,73 @@
 </script>
 
 <style>
-    /* DataTables Overrides */
-    .dataTables_wrapper .dataTables_filter { float: none; text-align: center; margin-bottom: 0; }
-    .dataTables_wrapper .dataTables_filter input {
-        border: 1px solid rgba(0,0,0,0.05) !important;
-        background: rgba(255,255,255,0.5) !important;
-        border-radius: 100px !important;
-        padding: 12px 24px !important;
-        width: 300px !important;
-        font-size: 13px !important;
-        transition: all 0.3s !important;
-        outline: none !important;
+    .totallista-controls {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 1.25rem;
     }
-    .dark .dataTables_wrapper .dataTables_filter input {
-        background: rgba(15, 23, 42, 0.5) !important;
-        border-color: rgba(255,255,255,0.05) !important;
-        color: white !important;
+    .totallista-footer {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 1.25rem;
+        font-size: 0.875rem;
+        color: var(--text-secondary);
     }
-    .dataTables_wrapper .dataTables_filter input:focus { border-color: #6366f1 !important; box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1); }
-    
+    .dataTables_wrapper .dataTables_filter { float: none; text-align: left; margin: 0; }
+    .dataTables_wrapper .dataTables_length { float: none; margin: 0; font-size: 0.875rem; color: var(--text-secondary); }
+    .dataTables_wrapper .dataTables_filter input,
+    .dataTables_wrapper .dataTables_length select {
+        border: 1px solid var(--border-color);
+        background: var(--bg-app);
+        color: var(--text-primary);
+        border-radius: 3px;
+        padding: 0.45rem 0.75rem;
+        font-size: 0.875rem;
+        outline: none;
+    }
+    .dataTables_wrapper .dataTables_filter input { width: 280px; max-width: 100%; }
+    .dataTables_wrapper .dataTables_filter input:focus,
+    .dataTables_wrapper .dataTables_length select:focus {
+        border-color: var(--accent-primary);
+    }
     .dataTables_wrapper .dataTables_paginate .paginate_button {
-        border-radius: 10px !important;
-        font-size: 11px !important;
-        font-weight: bold !important;
-        border: none !important;
-        background: transparent !important;
+        border: none;
+        background: transparent;
+        color: var(--text-secondary);
+        font-size: 0.875rem;
+        padding: 0.25rem 0.5rem;
+        cursor: pointer;
     }
-    .dataTables_wrapper .dataTables_paginate .paginate_button.current {
-        background: #6366f1 !important;
-        color: white !important;
+    .dataTables_wrapper .dataTables_paginate .paginate_button:hover {
+        background: transparent;
+        border: none;
+        color: var(--accent-primary);
     }
-    
-    table.dataTable.no-footer { border-bottom: none !important; }
-    table.dataTable tbody tr { background-color: transparent !important; }
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current,
+    .dataTables_wrapper .dataTables_paginate .paginate_button.current:hover {
+        background: transparent;
+        border: none;
+        color: var(--text-primary);
+        font-weight: 700;
+        text-decoration: underline;
+    }
+    @media (max-width: 640px) {
+        .totallista-controls {
+            flex-direction: column;
+            align-items: stretch;
+        }
+        .dataTables_wrapper .dataTables_filter input {
+            width: 100%;
+        }
+    }
+    table.dataTable.no-footer { border-bottom: 1px solid var(--border-color); }
+    table.dataTable thead th { border-bottom: 1px solid var(--border-color); font-weight: 500; }
+    table.dataTable tbody tr { background-color: transparent; }
 </style>
 {% endblock %}

@@ -6,10 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{% block title %}pGP beta{% endblock %}</title>
     
-    <!-- Fonts: Inter & Outfit -->
+    <!-- Fonts: Inter, Outfit & Source Serif 4 -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700;800&family=Source+Serif+4:wght@500;600;700&display=swap" rel="stylesheet">
     
     <!-- Icons: Font Awesome -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -41,87 +41,80 @@
   </head>
   <body class="transition-colors duration-300 min-h-screen flex flex-col">
 
-    <nav class="glass border-b border-white/10 sticky top-0 z-50">
-      <div class="container mx-auto px-6 py-4 flex items-center justify-between">
+    <nav class="glass sticky top-0 z-50">
+      <div class="max-w-6xl mx-auto px-4 md:px-6 py-4 flex items-center justify-between">
         <a href="/" class="logo flex items-center gap-2">
-          <i class="fas fa-headphones text-indigo-500"></i>
-          <span>pGP <small class="text-xs font-normal opacity-50">beta</small></span>
+          <span>pGP <small class="text-sm font-normal opacity-60">beta</small></span>
         </a>
         
         <!-- Desktop Nav -->
-        <ul class="hidden md:flex items-center space-x-10">
-          <li><a href="{% url 'round_list' %}" class="hover:text-indigo-400 font-medium transition-colors">Rundar</a></li>
-          <li><a href="{% url 'combined-songs' %}" class="hover:text-indigo-400 font-medium transition-colors">Totallista</a></li>
-          <li><a href="{% url 'round_winners' %}" class="hover:text-indigo-400 font-medium transition-colors">Vinnarar</a></li>
+        <ul class="hidden md:flex items-center space-x-8">
+          <li><a href="{% url 'round_list' %}" class="nav-link font-medium transition-colors">Rundar</a></li>
+          <li><a href="{% url 'combined-songs' %}" class="nav-link font-medium transition-colors">Totallista</a></li>
+          <li><a href="{% url 'round_winners' %}" class="nav-link font-medium transition-colors">Vinnarar</a></li>
           
-          <div class="h-6 w-px bg-gray-300 dark:bg-gray-700 mx-2"></div>
+          <li class="h-4 w-px bg-[var(--border-color)]" aria-hidden="true"></li>
           
           {% if user.is_authenticated %}
           <li class="relative">
-            <button id="user-menu" class="flex items-center space-x-3 bg-gray-100 dark:bg-gray-800 px-3 py-1.5 rounded-full hover:bg-gray-200 dark:hover:bg-gray-700 transition-all">
-              <div class="w-7 h-7 bg-indigo-500 rounded-full flex items-center justify-center text-white text-xs font-bold">
-                {{ user.username|slice:":1"|upper }}
-              </div>
-              <span class="font-medium text-sm">{{ user.username }}</span>
-              <i class="fas fa-chevron-down text-[10px] opacity-50"></i>
+            <button id="user-menu" class="flex items-center space-x-1.5 text-sm font-medium text-[var(--text-primary)] hover:text-[var(--accent-primary)] transition-colors">
+              <span>{{ user.username }}</span>
+              <i class="fas fa-chevron-down text-[11px] opacity-60"></i>
             </button>
-            <div id="dropdown-menu" class="absolute right-0 mt-3 w-48 bg-white dark:bg-slate-800 border border-gray-200 dark:border-gray-700 shadow-2xl hidden rounded-2xl overflow-hidden py-2 scale-95 transition-all">
-              <a href="{% url 'user_profile' %}" class="flex items-center px-4 py-2.5 text-sm hover:bg-indigo-50 dark:hover:bg-indigo-900/30 transition-colors">
-                <i class="fas fa-user-circle mr-3 opacity-50"></i>Min profil
+            <div id="dropdown-menu" class="absolute right-0 mt-2 w-44 border border-[var(--border-color)] hidden overflow-hidden py-1" style="background: var(--bg-menu); border-radius: var(--radius-btn); box-shadow: var(--shadow-menu);">
+              <a href="{% url 'user_profile' %}" class="block px-4 py-2 text-sm hover:opacity-80 transition-opacity">
+                Min profil
               </a>
-              <div class="my-1 border-t border-gray-100 dark:border-gray-700"></div>
-              <a href="{% url 'logout' %}" class="flex items-center px-4 py-2.5 text-sm hover:bg-red-50 dark:hover:bg-red-900/20 text-red-500 transition-colors">
-                <i class="fas fa-sign-out-alt mr-3 opacity-50"></i>Logg ut
+              <div class="my-1 border-t border-[var(--border-color)]"></div>
+              <a href="{% url 'logout' %}" class="block px-4 py-2 text-sm text-[var(--text-secondary)] hover:text-[var(--accent-primary)] transition-colors">
+                Logg ut
               </a>
             </div>
           </li>
           {% else %}
-          <li><a href="{% url 'login' %}" class="btn btn-primary px-5 py-2 !rounded-full">Logg inn</a></li>
+          <li><a href="{% url 'login' %}" class="btn btn-primary px-4 py-1.5 text-sm">Logg inn</a></li>
           {% endif %}
           
           <li>
-            <button id="theme-toggle" class="theme-toggle-btn" title="Bytt tema">
-              <i class="fas fa-moon dark:hidden"></i>
-              <i class="fas fa-sun hidden dark:block"></i>
+            <button id="theme-toggle" class="text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors cursor-pointer" title="Bytt tema">
+              <span id="theme-label-desktop">AI Mørk</span>
             </button>
           </li>
         </ul>
 
         <!-- Mobile Menu Button -->
         <div class="flex items-center space-x-4 md:hidden">
-          <button id="theme-toggle-mobile" class="theme-toggle-btn h-9 w-9 p-0">
-            <i class="fas fa-moon dark:hidden"></i>
-            <i class="fas fa-sun hidden dark:block"></i>
+          <button id="theme-toggle-mobile" class="text-sm font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)]" title="Bytt tema">
+            <i id="theme-icon-mobile" class="fas fa-moon"></i>
           </button>
-          <button id="menu-button" class="p-2 rounded-lg bg-gray-100 dark:bg-gray-800">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" /></svg>
+          <button id="menu-button" class="p-1.5 text-[var(--text-primary)]" aria-label="Meny">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16m-7 6h7" /></svg>
           </button>
         </div>
       </div>
 
       <!-- Mobile Nav dropdown -->
-      <div id="mobile-menu" class="hidden bg-white dark:bg-slate-900 border-t border-gray-100 dark:border-gray-800 px-6 py-6 space-y-4">
-          <a href="{% url 'round_list' %}" class="block text-lg font-medium">Rundar</a>
-          <a href="{% url 'combined-songs' %}" class="block text-lg font-medium">Totallista</a>
-          <a href="{% url 'round_winners' %}" class="block text-lg font-medium">Vinnarar</a>
-          <div class="pt-4 border-t border-gray-100 dark:border-gray-800">
+      <div id="mobile-menu" class="hidden border-t border-[var(--border-color)] px-4 py-4 space-y-3" style="background: var(--bg-menu); box-shadow: var(--shadow-menu);">
+          <a href="{% url 'round_list' %}" class="block text-base font-medium">Rundar</a>
+          <a href="{% url 'combined-songs' %}" class="block text-base font-medium">Totallista</a>
+          <a href="{% url 'round_winners' %}" class="block text-base font-medium">Vinnarar</a>
+          <div class="pt-3 border-t border-[var(--border-color)]">
             {% if user.is_authenticated %}
-              <a href="{% url 'user_profile' %}" class="block text-lg font-medium mb-3">Min profil</a>
-              <a href="{% url 'logout' %}" class="block text-lg font-medium text-red-500">Logg ut</a>
+              <a href="{% url 'user_profile' %}" class="block text-base font-medium mb-2">Min profil</a>
+              <a href="{% url 'logout' %}" class="block text-base font-medium text-[var(--text-secondary)]">Logg ut</a>
             {% else %}
-              <a href="{% url 'login' %}" class="btn btn-primary w-full py-3">Logg inn</a>
+              <a href="{% url 'login' %}" class="btn btn-primary w-full py-2.5">Logg inn</a>
             {% endif %}
           </div>
       </div>
     </nav>
 
     <main class="flex-grow">
-      <div class="container mx-auto px-4 md:px-6 py-8">
+      <div class="max-w-6xl mx-auto px-4 md:px-6 py-6 md:py-8">
         {% if messages %}
           {% for message in messages %} 
-            <div class="{% if message.tags == 'error' %}bg-red-500{% elif message.tags == 'success' %}bg-green-500{% else %}bg-blue-500{% endif %} text-white px-6 py-4 rounded-2xl shadow-lg mb-6 flex items-center animate-in fade-in slide-in-from-top-4 duration-300">
-              <i class="fas {% if message.tags == 'error' %}fa-circle-exclamation{% elif message.tags == 'success' %}fa-circle-check{% else %}fa-circle-info{% endif %} mr-3 text-lg"></i>
-              <span class="font-medium">{{ message }}</span>
+            <div class="border border-[var(--border-color)] px-4 py-3 mb-6 text-sm text-[var(--text-primary)]" style="background: var(--bg-subtle); border-radius: var(--radius-btn);">
+              <span>{{ message }}</span>
             </div>
           {% endfor %}
         {% endif %} 
@@ -130,26 +123,16 @@
       </div>
     </main>
 
-    <footer class="mt-auto py-12 px-6 border-t border-gray-100 dark:border-gray-800 bg-white/50 dark:bg-slate-900/30">
-      <div class="container mx-auto max-w-7xl">
-        <div class="flex flex-col md:flex-row items-center justify-between gap-8">
-          <div class="space-y-2 text-center md:text-left">
-            <a href="/" class="logo flex items-center justify-center md:justify-start gap-2 opacity-50 hover:opacity-100 transition-opacity">
-              <i class="fas fa-compact-disc text-indigo-500"></i>
-              <span class="font-black text-sm">pGP <small class="font-normal opacity-50">beta</small></span>
-            </a>
-            <p class="text-[10px] uppercase font-black tracking-widest opacity-30">Laga med lidenskap for musikk</p>
+    <footer class="mt-auto py-8 border-t border-[var(--border-color)]">
+      <div class="max-w-6xl mx-auto px-4 md:px-6">
+        <div class="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-sm text-[var(--text-secondary)]">
+          <a href="/" class="font-semibold text-[var(--text-primary)]">pGP</a>
+          <div class="flex items-center gap-6">
+            <a href="{% url 'round_list' %}" class="hover:text-[var(--accent-primary)] transition-colors">Rundar</a>
+            <a href="{% url 'combined-songs' %}" class="hover:text-[var(--accent-primary)] transition-colors">Totallista</a>
+            <a href="{% url 'round_winners' %}" class="hover:text-[var(--accent-primary)] transition-colors">Vinnarar</a>
           </div>
-          
-          <div class="flex items-center gap-8 text-[11px] font-bold uppercase tracking-widest opacity-40">
-            <a href="{% url 'round_list' %}" class="hover:text-indigo-400 transition-colors">Rundar</a>
-            <a href="{% url 'combined-songs' %}" class="hover:text-indigo-400 transition-colors">Arkiv</a>
-            <a href="{% url 'round_winners' %}" class="hover:text-indigo-400 transition-colors">Vinnarar</a>
-          </div>
-
-          <div class="text-center md:text-right">
-            <p class="text-[10px] font-bold opacity-20 uppercase tracking-tighter">© 2026 pGP - Eit personleg prosjekt</p>
-          </div>
+          <p class="text-[13px] opacity-80">© 2026 pGP</p>
         </div>
       </div>
     </footer>
@@ -160,20 +143,38 @@
       localStorage.removeItem('terminal_mode');
       document.documentElement.classList.remove('terminal-mode');
 
-      // Theme Management
+      // Theme Management (light, dark, jordnaer, organisk_mork)
       const doc = document.documentElement;
       const themeToggle = document.getElementById('theme-toggle');
       const themeToggleMobile = document.getElementById('theme-toggle-mobile');
+      const themeOrder = ['light', 'dark', 'jordnaer', 'organisk_mork'];
+      const themeMeta = {
+        light: { label: 'AI Lys', icon: 'fa-sun' },
+        dark: { label: 'AI Mørk', icon: 'fa-moon' },
+        jordnaer: { label: 'Organisk Lys', icon: 'fa-book-open' },
+        organisk_mork: { label: 'Organisk Mørk', icon: 'fa-book' }
+      };
+
+      const updateThemeUI = (theme) => {
+        const meta = themeMeta[theme] || themeMeta.light;
+        const desktopIcon = document.getElementById('theme-icon-desktop');
+        const desktopLabel = document.getElementById('theme-label-desktop');
+        const mobileIcon = document.getElementById('theme-icon-mobile');
+        if (desktopIcon) desktopIcon.className = `fas ${meta.icon}`;
+        if (desktopLabel) desktopLabel.textContent = meta.label;
+        if (mobileIcon) mobileIcon.className = `fas ${meta.icon}`;
+      };
 
       const setTheme = (theme) => {
-        if (theme === 'dark') {
+        const normalized = themeOrder.includes(theme) ? theme : 'light';
+        if (normalized === 'dark' || normalized === 'organisk_mork') {
           doc.classList.add('dark');
-          doc.setAttribute('data-theme', 'dark');
         } else {
           doc.classList.remove('dark');
-          doc.setAttribute('data-theme', 'light');
         }
-        localStorage.setItem('theme', theme);
+        doc.setAttribute('data-theme', normalized);
+        localStorage.setItem('theme', normalized);
+        updateThemeUI(normalized);
       };
 
       // Initial theme
@@ -181,8 +182,9 @@
       setTheme(savedTheme);
 
       const toggleTheme = () => {
-        const isDark = doc.classList.contains('dark');
-        setTheme(isDark ? 'light' : 'dark');
+        const current = doc.getAttribute('data-theme') || 'light';
+        const nextIndex = (themeOrder.indexOf(current) + 1) % themeOrder.length;
+        setTheme(themeOrder[nextIndex]);
       };
 
       if (themeToggle) themeToggle.addEventListener('click', toggleTheme);

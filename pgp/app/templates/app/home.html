@@ -1,96 +1,78 @@
 {% extends 'base.html' %}
 {% load custom_filters %}
 
-{% block title %}pGP: Musikk-dashbord{% endblock %}
+{% block title %}pGP{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto space-y-12 px-2 md:px-0 py-6">
-    
-    <!-- Hero Section / Vinyl -->
-    <section class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center px-4 md:px-0">
-        <div class="space-y-8 order-2 lg:order-1 text-center lg:text-left">
-            <div class="space-y-4">
-                <span class="badge badge-primary !px-4 font-bold !text-[10px] uppercase tracking-[0.2em] animate-pulse">Live Dashboard</span>
-                <h1 class="text-5xl md:text-8xl font-black uppercase tracking-tighter text-secondary leading-[0.85] italic">
-                    pGP <br/><span class="text-indigo-500">Beta</span>
-                </h1>
-                <p class="text-base md:text-xl text-secondary opacity-60 font-medium max-w-xl">
-                    Velkommen tilbake{% if user.is_authenticated %}, <span class="text-indigo-400">@{{ user.username }}</span>{% endif %}. <br class="hidden md:block">
-                    Klar for å dominere neste pGP-runde?
+<div class="space-y-8 py-2">
+
+    <!-- Top Header with foreground theme image -->
+    <header class="pb-6 border-b border-[var(--border-color)] grid grid-cols-1 md:grid-cols-3 gap-6 items-center">
+        <div class="md:col-span-2 space-y-3">
+            {% if user.is_authenticated %}
+                <h1 class="text-2xl font-semibold text-[var(--text-primary)]">Hei, {{ user.username }}.</h1>
+                {% if hero_status %}
+                <p class="text-[var(--text-secondary)] max-w-xl">
+                    {{ hero_status }}
+                    {% if hero_round %}
+                        <a href="{% url 'round_detail' hero_round.id %}" class="text-[var(--accent-primary)] hover:underline font-medium ml-1">Gå til runda</a>
+                    {% endif %}
                 </p>
-            </div>
-            
-            <div class="flex flex-wrap items-center justify-center lg:justify-start gap-4">
-                <a href="{% url 'round_list' %}" class="btn btn-primary !rounded-2xl !px-8 !py-4 shadow-2xl shadow-indigo-500/20 group">
-                    Sjå alle rundar <i class="fas fa-arrow-right ml-2 group-hover:translate-x-1 transition-transform"></i>
-                </a>
-                {% if not user.is_authenticated %}
-                <a href="{% url 'login' %}" class="btn !bg-white/50 dark:!bg-slate-800 !text-secondary !rounded-2xl !px-8 !py-4 border border-gray-100 dark:border-gray-700">
-                    Logg inn
-                </a>
                 {% endif %}
-            </div>
-        </div>
-
-        <div class="flex justify-center order-1 lg:order-2">
-            <div class="vinyl-container">
-                <div class="vinyl-disc">
-                    <div class="vinyl-grooves"></div>
-                    <div class="vinyl-label">
-                        <div class="label-brand">pGP</div>
-                        {% if active_rounds %}
-                            <div class="label-theme" title="{{ active_rounds.0.name }}">{{ active_rounds.0.name }}</div>
-                            <div class="label-subtext"><i class="fas fa-crown text-[7px] mr-0.5 text-amber-300"></i>{{ active_rounds.0.organizer.username|upper }}</div>
-                        {% else %}
-                            <div class="label-theme">STEREO 33</div>
-                            <div class="label-subtext">pGP BETA</div>
-                        {% endif %}
-                    </div>
-                    <div class="vinyl-center"></div>
+            {% else %}
+                <h1 class="text-2xl font-semibold text-[var(--text-primary)]">Velkomen til pGP</h1>
+                <p class="text-[var(--text-secondary)] max-w-xl">
+                    Musikkonkurranse for vener. Logg inn for å sjå dine rundar, stemmer og statistikk.
+                </p>
+                <div class="flex flex-wrap items-center gap-4">
+                    <a href="{% url 'login' %}" class="btn btn-primary">Logg inn</a>
+                    <a href="{% url 'round_list' %}" class="text-sm font-medium text-[var(--accent-primary)] hover:underline">Sjå arkivet</a>
                 </div>
-            </div>
+            {% endif %}
         </div>
-    </section>
+        <div class="home-hero-img w-full aspect-[16/9]" aria-hidden="true"></div>
+    </header>
 
-    <!-- Content Sections -->
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10">
-        
-        <!-- Main Column: Rounds & Personal Stats -->
-        <div class="lg:col-span-2 space-y-12">
-            
-            <!-- Active Rounds -->
-            <section class="space-y-6">
-                <div class="flex items-center justify-between px-4 md:px-0">
-                    <h2 class="text-2xl font-black uppercase tracking-tighter text-secondary flex items-center">
-                        <i class="fas fa-bolt mr-3 text-indigo-500"></i> Aktive Rundar
-                    </h2>
+    <!-- Main Layout: 1) Active rounds, 2) Standings, 3) Personal stats -->
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
+
+        <!-- Left / Main Column -->
+        <div class="lg:col-span-2 space-y-10 order-1">
+
+            <!-- 1) Aktive rundar -->
+            <section class="space-y-4">
+                <div class="flex items-baseline justify-between">
+                    <h2 class="text-xl font-semibold text-[var(--text-primary)]">Aktive rundar</h2>
                     {% if active_rounds %}
-                        <span class="text-xs font-bold text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full">{{ active_rounds|length }} aktiv{{ active_rounds|length|pluralize:"e" }}</span>
+                        <span class="text-sm text-[var(--text-secondary)]">{{ active_rounds|length }} aktiv{{ active_rounds|length|pluralize:"e" }}</span>
                     {% endif %}
                 </div>
 
                 {% if active_rounds %}
-                    <div class="grid grid-cols-1 gap-4 px-4 md:px-0">
+                    <div class="divide-y divide-[var(--border-color)] border-t border-b border-[var(--border-color)]">
                         {% for round in active_rounds %}
-                        <a href="{% url 'round_detail' round.id %}" class="card group !p-6 md:!p-8 !rounded-[2rem] hover:shadow-2xl transition-all border-2 border-transparent hover:border-indigo-500/20">
-                            <div class="flex flex-col md:flex-row justify-between gap-6">
-                                <div class="space-y-4">
-                                    <div class="flex items-center gap-2">
-                                        <span class="badge badge-success !px-2 !py-0.5 !text-[8px] uppercase font-black tracking-widest">Open</span>
-                                        <span class="text-[10px] font-bold opacity-30 uppercase tracking-widest"><i class="fas fa-crown text-[8px] mr-1"></i> {{ round.organizer.username }}</span>
+                        <a href="{% url 'round_detail' round.id %}" class="card block py-5 group transition-colors">
+                            <div class="flex flex-col md:flex-row justify-between gap-4">
+                                <div class="space-y-1.5">
+                                    <div class="flex items-center gap-2 text-[13px] text-[var(--text-secondary)]">
+                                        <span>Open</span>
+                                        <span>·</span>
+                                        <span>Arrangør: {{ round.organizer.username }}</span>
                                     </div>
-                                    <h3 class="text-2xl md:text-3xl font-black uppercase tracking-tighter text-secondary group-hover:text-indigo-500 transition-colors">
+                                    <h3 class="text-lg font-medium text-[var(--text-primary)] group-hover:text-[var(--accent-primary)] transition-colors" style="font-family: var(--font-sans);">
                                         {{ round.name }}
                                     </h3>
-                                    <p class="text-sm opacity-50 line-clamp-2 max-w-lg">{{ round.description|truncatewords:15 }}</p>
+                                    {% if round.description %}
+                                    <p class="text-sm text-[var(--text-secondary)] line-clamp-2 max-w-lg">{{ round.description|truncatewords:18 }}</p>
+                                    {% endif %}
                                 </div>
-                                <div class="flex flex-col items-start md:items-end justify-between gap-4">
-                                     <div class="text-right">
-                                        <p class="text-[9px] font-black uppercase tracking-widest opacity-30">Sluttfrist</p>
-                                        <p class="text-sm font-bold">{{ round.end_date|date:"d.m.Y H:i" }}</p>
+                                <div class="flex items-center justify-between md:flex-col md:items-end gap-2 shrink-0">
+                                    <div class="md:text-right">
+                                        <p class="text-[13px] text-[var(--text-secondary)]">Sluttfrist</p>
+                                        <p class="text-sm font-medium text-[var(--text-primary)]">{{ round.end_date|date:"j. b \k\l. H.i" }}</p>
                                     </div>
-                                    <span class="w-10 h-10 rounded-2xl bg-indigo-500/10 flex items-center justify-center text-indigo-500 group-hover:bg-indigo-500 group-hover:text-white transition-all">
-                                        <i class="fas fa-chevron-right"></i>
+                                    <span class="text-sm text-[var(--accent-primary)] inline-flex items-center gap-1">
+                                        Opne <i class="fas fa-arrow-right text-[13px]"></i>
                                     </span>
                                 </div>
                             </div>
@@ -98,252 +80,254 @@
                         {% endfor %}
                     </div>
                 {% else %}
-                    <div class="card !rounded-[2.5rem] bg-gray-50/50 dark:bg-slate-900/50 border-2 border-dashed border-gray-200 dark:border-gray-800 text-center py-12 space-y-4">
-                        <div class="text-4xl opacity-20">📭</div>
-                        <p class="text-sm font-bold opacity-40 uppercase tracking-widest italic">Ingen aktive rundar akkurat no...</p>
-                        <a href="{% url 'round_list' %}" class="text-xs font-bold text-indigo-400 hover:underline">Sjå runde-arkivet</a>
-                    </div>
+                    <p class="text-[var(--text-secondary)]">
+                        Ingen rundar går no. <a href="{% url 'round_list' %}" class="text-[var(--accent-primary)] hover:underline">Sjå arkivet.</a>
+                    </p>
                 {% endif %}
             </section>
 
-            <!-- Personal Dashboard (Only if logged in) -->
+            <!-- 3) Din statistikk (Only if logged in) -->
             {% if user.is_authenticated and logged_in_player_stats %}
-            <section class="space-y-8">
-                <div class="flex items-center justify-between px-4 md:px-0">
-                    <h2 class="text-2xl font-black uppercase tracking-tighter text-secondary flex items-center">
-                        <i class="fas fa-id-badge mr-3 text-green-500"></i> Din Statistikk
-                    </h2>
-                     <a href="{% url 'user_profile' %}" class="text-xs font-bold text-green-500 hover:underline">Min Profil <i class="fas fa-cog ml-1"></i></a>
+            <section class="space-y-8 pt-6 border-t border-[var(--border-color)]">
+                <div class="flex items-baseline justify-between">
+                    <h2 class="text-xl font-semibold text-[var(--text-primary)]">Din statistikk</h2>
+                    <a href="{% url 'user_profile' %}" class="text-sm font-medium text-[var(--accent-primary)] hover:underline">Min profil</a>
                 </div>
 
                 <!-- Stats Grid -->
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 px-4 md:px-0">
-                    
-                    <!-- Fått mest fra -->
-                    <div class="card !rounded-3xl border-2 border-blue-500/5 space-y-6">
-                        <div class="flex items-center justify-between">
-                             <h3 class="text-xs font-black uppercase tracking-widest text-blue-500">Fått mest poeng frå</h3>
-                             <i class="fas fa-hand-holding-heart text-blue-400 opacity-20"></i>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+
+                    <!-- Fått mest frå -->
+                    <div class="card space-y-3">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <h3 class="text-base font-medium text-[var(--text-primary)]" style="font-family: var(--font-sans);">Fått mest poeng frå</h3>
+                            {% if logged_in_player_stats.top_voters %}
+                            <button type="button" onclick="copyBoxToClipboard('top_voters', this)" class="text-[13px] font-medium text-[var(--accent-primary)] hover:underline cursor-pointer">Kopier</button>
+                            {% endif %}
                         </div>
                         {% if logged_in_player_stats.top_voters %}
-                        <div class="space-y-3">
+                        <ul id="list-top-voters" class="divide-y divide-[var(--border-color)] border-t border-[var(--border-color)]">
                             {% for voter in logged_in_player_stats.top_voters|slice:":5" %}
-                            <div class="flex items-center justify-between p-3 bg-blue-500/5 rounded-2xl border border-blue-500/10">
-                                <span class="text-[11px] font-bold text-secondary">@{{ voter.player__nickname }}</span>
-                                <span class="badge !bg-blue-500 !text-white !rounded-lg !px-2 !py-1 !text-[10px] font-black shadow-lg shadow-blue-500/20">{{ voter.total_points }}p</span>
-                            </div>
+                            <li class="flex items-center justify-between py-2.5 text-sm" data-label="@{{ voter.player__nickname }}" data-value="{{ voter.total_points }}p">
+                                <span class="text-[var(--text-primary)]">@{{ voter.player__nickname }}</span>
+                                <span class="font-medium text-[var(--text-secondary)]">{{ voter.total_points }}p</span>
+                            </li>
                             {% endfor %}
-                        </div>
+                        </ul>
                         {% else %}
-                        <p class="text-[10px] italic opacity-40">Ingen stemmer motteke enno...</p>
+                        <p class="text-sm text-[var(--text-secondary)]">Ingen stemmer motteke enno.</p>
                         {% endif %}
                     </div>
 
                     <!-- Gitt mest til -->
-                    <div class="card !rounded-3xl border-2 border-purple-500/5 space-y-6">
-                        <div class="flex items-center justify-between">
-                             <h3 class="text-xs font-black uppercase tracking-widest text-purple-500">Gitt mest poeng til</h3>
-                             <i class="fas fa-heart text-purple-400 opacity-20"></i>
+                    <div class="card space-y-3">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <h3 class="text-base font-medium text-[var(--text-primary)]" style="font-family: var(--font-sans);">Gitt mest poeng til</h3>
+                            {% if logged_in_player_stats.top_given_votes %}
+                            <button type="button" onclick="copyBoxToClipboard('top_given', this)" class="text-[13px] font-medium text-[var(--accent-primary)] hover:underline cursor-pointer">Kopier</button>
+                            {% endif %}
                         </div>
                         {% if logged_in_player_stats.top_given_votes %}
-                        <div class="space-y-3">
+                        <ul id="list-top-given" class="divide-y divide-[var(--border-color)] border-t border-[var(--border-color)]">
                             {% for recipient in logged_in_player_stats.top_given_votes|slice:":5" %}
-                            <div class="flex items-center justify-between p-3 bg-purple-500/5 rounded-2xl border border-purple-500/10">
-                                <span class="text-[11px] font-bold text-secondary">@{{ recipient.song__player__nickname }}</span>
-                                <span class="badge !bg-purple-500 !text-white !rounded-lg !px-2 !py-1 !text-[10px] font-black shadow-lg shadow-purple-500/20">{{ recipient.total_points }}p</span>
-                            </div>
+                            <li class="flex items-center justify-between py-2.5 text-sm" data-label="@{{ recipient.song__player__nickname }}" data-value="{{ recipient.total_points }}p">
+                                <span class="text-[var(--text-primary)]">@{{ recipient.song__player__nickname }}</span>
+                                <span class="font-medium text-[var(--text-secondary)]">{{ recipient.total_points }}p</span>
+                            </li>
                             {% endfor %}
-                        </div>
+                        </ul>
                         {% else %}
-                        <p class="text-[10px] italic opacity-40">Du har ikkje stemt på nokon enno...</p>
+                        <p class="text-sm text-[var(--text-secondary)]">Du har ikkje stemt på nokon enno.</p>
                         {% endif %}
                     </div>
 
-                    <!-- 12-poengere -->
-                    <div class="card !rounded-3xl border-2 border-red-500/5 space-y-6 md:col-span-2">
-                        <div class="flex items-center justify-between">
-                             <h3 class="text-xs font-black uppercase tracking-widest text-red-500">Dine 12-poengarar</h3>
-                             <i class="fas fa-crown text-red-400 opacity-20"></i>
+                    <!-- 12-poengarar -->
+                    <div class="card space-y-3 md:col-span-2">
+                        <div class="flex items-baseline justify-between gap-2">
+                            <h3 class="text-base font-medium text-[var(--text-primary)]" style="font-family: var(--font-sans);">Dine 12-poengarar</h3>
+                            {% if logged_in_player_stats.top_score_12_songs %}
+                            <button type="button" onclick="copyBoxToClipboard('top_12', this)" class="text-[13px] font-medium text-[var(--accent-primary)] hover:underline cursor-pointer">Kopier</button>
+                            {% endif %}
                         </div>
                         {% if logged_in_player_stats.top_score_12_songs %}
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        <div id="list-top-12" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 border-t border-[var(--border-color)]">
                             {% for song in logged_in_player_stats.top_score_12_songs|slice:":6" %}
-                            <a href="{{ song.song__spotify_url }}" target="_blank" class="flex items-center gap-3 p-3 bg-red-500/5 rounded-2xl border border-red-500/10 group hover:bg-red-500 hover:border-red-500 transition-all duration-300">
-                                <div class="w-8 h-8 rounded-xl bg-red-500 text-white flex items-center justify-center text-[10px] font-black shadow-lg shadow-red-500/20 group-hover:bg-white group-hover:text-red-500">12</div>
-                                <div class="min-w-0">
-                                    <p class="text-[11px] font-bold text-secondary truncate group-hover:text-white">{{ song.song__artist }}</p>
-                                    <p class="text-[9px] opacity-40 truncate group-hover:text-white/60">{{ song.song__title }}</p>
+                            <a href="{{ song.song__spotify_url }}" target="_blank" class="flex items-center justify-between py-2.5 border-b border-[var(--border-color)] group" data-artist="{{ song.song__artist }}" data-title="{{ song.song__title }}">
+                                <div class="min-w-0 pr-3">
+                                    <p class="text-sm font-medium text-[var(--text-primary)] truncate group-hover:text-[var(--accent-primary)]">{{ song.song__artist }}</p>
+                                    <p class="text-[13px] text-[var(--text-secondary)] truncate">{{ song.song__title }}</p>
                                 </div>
+                                <span class="text-[13px] font-medium text-[var(--text-secondary)] shrink-0">12p</span>
                             </a>
                             {% endfor %}
                         </div>
                         {% else %}
-                        <p class="text-[10px] italic opacity-40">Ingen 12-poengarar registrert enno.</p>
+                        <p class="text-sm text-[var(--text-secondary)]">Ingen 12-poengarar registrert enno.</p>
                         {% endif %}
                     </div>
                 </div>
 
-                <!-- Ranking History Chart -->
-                <div class="card !rounded-[2.5rem] border-2 border-green-500/5 space-y-8 px-4 md:px-8">
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
-                        <div class="space-y-1">
-                            <h3 class="text-base font-black uppercase tracking-tighter text-green-500">Ranking Historikk</h3>
-                            <p class="text-[10px] opacity-40 uppercase font-black tracking-widest">Dra for å skrolle • Zoom for detaljar</p>
+                <!-- Plasseringshistorikk -->
+                <div class="card space-y-4 pt-4 border-t border-[var(--border-color)]">
+                    <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+                        <div>
+                            <h3 class="text-base font-medium text-[var(--text-primary)]" style="font-family: var(--font-sans);">Plasseringshistorikk</h3>
+                            {% if chart_data %}
+                            <p class="text-[13px] text-[var(--text-secondary)]">Dra for å rulle eller zoom for detaljar.</p>
+                            {% endif %}
                         </div>
-                        <div class="flex gap-2">
-                            <button onclick="resetTrendChart()" class="btn !bg-white/50 dark:!bg-slate-800 !text-secondary !rounded-xl !px-3 !py-1 !text-[9px] font-black uppercase border border-gray-100 dark:border-gray-800">Reset</button>
-                            <button onclick="showLatestTrend()" class="btn !bg-green-500 !text-white !rounded-xl !px-3 !py-1 !text-[9px] font-black uppercase shadow-lg shadow-green-500/20">Nyaste</button>
+                        {% if chart_data %}
+                        <div class="flex gap-4 text-[13px]">
+                            <button type="button" onclick="resetTrendChart()" class="text-[var(--accent-primary)] hover:underline font-medium">Nullstill</button>
+                            <button type="button" onclick="showLatestTrend()" class="text-[var(--accent-primary)] hover:underline font-medium">Nyaste</button>
+                            <button type="button" onclick="copyBoxToClipboard('trend', this)" class="text-[var(--accent-primary)] hover:underline font-medium">Kopier</button>
                         </div>
+                        {% endif %}
                     </div>
-                    <div style="height: 350px; position: relative;" class="w-full">
+                    {% if chart_data %}
+                    <div class="w-full h-56 sm:h-72 relative">
                         <canvas id="trendChart"></canvas>
                     </div>
+                    {% else %}
+                    <p class="text-sm text-[var(--text-secondary)]">Ingen plasseringar enno.</p>
+                    {% endif %}
                 </div>
 
-                 <!-- Previous Songs -->
-                 <div class="card !rounded-[2.5rem] border-2 border-indigo-500/5 space-y-8 px-4 md:px-8">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-base font-black uppercase tracking-tighter text-indigo-400">Bidragshistorikk ({{ logged_in_player_stats.previous_songs|length }})</h3>
-                        <div class="w-10 h-10 bg-indigo-500/10 text-indigo-500 rounded-full flex items-center justify-center">
-                            <i class="fas fa-history text-xs"></i>
-                        </div>
+                <!-- Bidragshistorikk -->
+                <div class="card space-y-4 pt-4 border-t border-[var(--border-color)]">
+                    <div class="flex items-baseline justify-between gap-2">
+                        <h3 class="text-base font-medium text-[var(--text-primary)]" style="font-family: var(--font-sans);">Bidragshistorikk ({{ logged_in_player_stats.previous_songs|length }})</h3>
+                        {% if logged_in_player_stats.previous_songs %}
+                        <button type="button" onclick="copyBoxToClipboard('previous_songs', this)" class="text-[13px] font-medium text-[var(--accent-primary)] hover:underline cursor-pointer">Kopier</button>
+                        {% endif %}
                     </div>
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+                    {% if logged_in_player_stats.previous_songs %}
+                    <div id="list-previous-songs" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 max-h-[360px] overflow-y-auto pr-2 custom-scrollbar border-t border-[var(--border-color)]">
                         {% for song in logged_in_player_stats.previous_songs %}
-                        <div class="group p-4 bg-gray-50/50 dark:bg-slate-900/50 rounded-2xl border border-gray-100 dark:border-gray-800 hover:border-indigo-500/30 transition-all">
-                            <div class="flex justify-between items-start gap-4">
-                                <div class="min-w-0">
-                                    <p class="text-[11px] font-black text-secondary truncate">{{ song.artist }} - {{ song.title }}</p>
-                                    <p class="text-[9px] opacity-40 uppercase font-bold mt-1">{{ song.round__name }}</p>
-                                </div>
-                                {% if song.total_score %}
-                                <span class="badge !bg-indigo-500/10 !text-indigo-400 !border-indigo-500/20 !px-2 !py-0.5 !text-[9px] font-black whitespace-nowrap">{{ song.total_score }}p</span>
-                                {% endif %}
+                        <div class="py-3 border-b border-[var(--border-color)] flex justify-between items-start gap-4" data-artist="{{ song.artist }}" data-title="{{ song.title }}" data-round="{{ song.round__name }}" data-score="{% if song.total_score %}{{ song.total_score }}p{% endif %}">
+                            <div class="min-w-0">
+                                <p class="text-sm font-medium text-[var(--text-primary)] truncate">{{ song.artist }} – {{ song.title }}</p>
+                                <p class="text-[13px] text-[var(--text-secondary)] mt-0.5">{{ song.round__name }}</p>
                             </div>
+                            {% if song.total_score %}
+                            <span class="text-[13px] font-medium text-[var(--text-secondary)] whitespace-nowrap">{{ song.total_score }}p</span>
+                            {% endif %}
                         </div>
                         {% endfor %}
                     </div>
+                    {% else %}
+                    <p class="text-sm text-[var(--text-secondary)]">Ingen bidrag registrert enno.</p>
+                    {% endif %}
                 </div>
-
             </section>
             {% endif %}
 
         </div>
 
-        <!-- Sidebar: Global Leaderboard & Formkurve -->
-        <div class="lg:col-span-1 space-y-12">
-            <section class="space-y-6">
-                <!-- Tab Switcher Header (Rytar / Fane) -->
-                <div class="flex items-center justify-between p-1.5 bg-gray-200/80 dark:bg-slate-800/90 rounded-2xl border border-gray-300/50 dark:border-gray-700/60 shadow-inner">
-                    <button type="button" id="tab-total-btn" onclick="switchLeaderboardTab('total')" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 bg-yellow-500 text-white shadow-md">
-                        <i class="fas fa-crown"></i> Totaltabell
-                    </button>
-                    <button type="button" id="tab-form-btn" onclick="switchLeaderboardTab('form')" class="flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white">
-                        <i class="fas fa-fire text-amber-500"></i> Formkurve
-                    </button>
+        <!-- 2) Sidebar: Stillinga (Totaltabell / Formkurve) -->
+        <div class="lg:col-span-1 order-2">
+            <section class="card space-y-5">
+                <div class="flex items-baseline justify-between">
+                    <h2 class="text-xl font-semibold text-[var(--text-primary)]">Stillinga</h2>
+                    <button type="button" onclick="copyBoxToClipboard('leaderboard', this)" class="text-[13px] font-medium text-[var(--accent-primary)] hover:underline cursor-pointer">Kopier</button>
                 </div>
 
-                <!-- Main Card Container -->
-                <div class="card !p-0 !rounded-[2.5rem] overflow-hidden shadow-xl border-2 border-yellow-500/10">
-                    
-                    <!-- TAB 1: TOTALTABELL -->
-                    <div id="tab-content-total">
-                        <div class="p-6 bg-yellow-500/5 border-b border-yellow-500/10 flex items-center justify-between">
-                             <p class="text-[9px] font-black uppercase tracking-widest text-yellow-600">Legendariet (Alle tider)</p>
-                             <i class="fas fa-crown text-yellow-500 animate-pulse"></i>
-                        </div>
-                        <div class="overflow-x-auto max-h-[550px] overflow-y-auto custom-scrollbar">
-                            <table class="w-full border-collapse">
-                                <tbody class="divide-y divide-gray-50 dark:divide-gray-800/50">
-                                    {% for player_stat in stats %}
-                                    <tr class="group hover:bg-yellow-500/5 transition-colors {% if player_stat.player.user == user %}bg-indigo-500/5{% endif %}">
-                                        <td class="py-4 px-6">
-                                            <div class="flex items-center gap-4">
-                                                <span class="w-6 text-sm font-black {% if forloop.counter == 1 %}text-yellow-500{% elif forloop.counter == 2 %}text-gray-400{% elif forloop.counter == 3 %}text-orange-400{% else %}opacity-20{% endif %}">
-                                                    {{ forloop.counter|stringformat:"02d" }}
-                                                </span>
-                                                <div>
-                                                    <p class="text-sm font-black text-secondary leading-tight">@{{ player_stat.player.nickname }}</p>
-                                                    <p class="text-[9px] opacity-40 uppercase font-bold tracking-tighter">
-                                                        {{ player_stat.rounds_played }} runder • snitt {{ player_stat.average_points_per_round|floatformat:1 }}
-                                                    </p>
-                                                </div>
-                                            </div>
-                                        </td>
-                                        <td class="py-4 px-6 text-right">
-                                            <span class="text-base font-black text-secondary group-hover:text-yellow-600 transition-colors">
-                                                {{ player_stat.total_points }}
-                                            </span>
-                                        </td>
-                                    </tr>
-                                    {% endfor %}
-                                </tbody>
-                            </table>
-                        </div>
-                        <div class="p-6 bg-gray-50/50 dark:bg-slate-900/30 text-center">
-                            <a href="{% url 'round_winners' %}" class="text-[10px] font-black uppercase tracking-widest text-indigo-400 hover:text-indigo-500">Sjå alle pGP-vinnarar <i class="fas fa-external-link-alt ml-1"></i></a>
-                        </div>
-                    </div>
-
-                    <!-- TAB 2: FORMKURVE (SISTE 10 RUNDAR) -->
+                <!-- Simple text tabs with active underline -->
+                <div class="flex items-center gap-6 border-b border-[var(--border-color)]">
+                    <button type="button" id="tab-total-btn" onclick="switchLeaderboardTab('total')" class="pb-2.5 -mb-px text-sm font-semibold border-b-2 border-[var(--accent-primary)] text-[var(--text-primary)] transition-colors">
+                        Totaltabell
+                    </button>
                     {% if form_data %}
-                    <div id="tab-content-form" class="hidden">
-                        <div class="p-6 bg-gradient-to-r from-amber-500/10 to-orange-500/5 border-b border-amber-500/10 flex items-center justify-between">
-                            <div>
-                                <h3 class="text-xs font-black uppercase tracking-widest text-amber-600 flex items-center gap-1.5">
-                                    <i class="fas fa-fire text-amber-500"></i> Formtabell
-                                </h3>
-                                <p class="text-[9px] font-bold opacity-50 uppercase tracking-tight">Poeng siste {{ form_data.num_rounds }} rundar</p>
-                            </div>
-                            <button type="button" onclick="toggleFormChartModal()" class="btn !bg-amber-500/10 !text-amber-500 hover:!bg-amber-500 hover:!text-white !rounded-xl !px-3 !py-1 !text-[9px] font-black uppercase transition-all">
-                                <i class="fas fa-chart-line mr-1"></i> Diagram
-                            </button>
-                        </div>
-                        
-                        <div class="divide-y divide-gray-50 dark:divide-gray-800/50 max-h-[550px] overflow-y-auto custom-scrollbar">
-                            {% for p_stat in form_data.leaderboard %}
-                            <div class="p-4 hover:bg-amber-500/5 transition-colors flex items-center justify-between gap-3 group">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <span class="w-7 h-7 rounded-xl flex items-center justify-center text-xs font-black flex-shrink-0 
-                                        {% if forloop.counter == 1 %}bg-amber-400/20 text-amber-500 border border-amber-400/30{% elif forloop.counter == 2 %}bg-slate-300/20 text-slate-400 border border-slate-300/30{% elif forloop.counter == 3 %}bg-amber-700/20 text-amber-700 border border-amber-700/30{% else %}bg-gray-100 dark:bg-slate-800 opacity-50{% endif %}">
-                                        {{ forloop.counter }}
-                                    </span>
-                                    <div class="min-w-0">
-                                        <p class="text-xs font-black text-secondary truncate group-hover:text-amber-500 transition-colors">@{{ p_stat.nickname }}</p>
-                                        <div class="flex items-center gap-1.5 mt-0.5">
-                                            <span class="text-[9px] font-bold opacity-40 uppercase">{{ p_stat.rounds_played }}/{{ form_data.num_rounds }} runder</span>
-                                            <span class="text-[8px] opacity-30">•</span>
-                                            <span class="text-[9px] font-bold text-amber-500">snitt {{ p_stat.avg_points }}p</span>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="text-right flex-shrink-0">
-                                    <span class="text-sm font-black text-secondary group-hover:text-amber-500 transition-colors block">{{ p_stat.total_points }}p</span>
-                                    <div class="flex items-center justify-end gap-1 mt-1">
-                                        {% for sc in p_stat.recent_scores %}
-                                        <span class="text-[8px] font-bold px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-500 border border-amber-500/20">{{ sc }}</span>
-                                        {% endfor %}
-                                    </div>
-                                </div>
-                            </div>
-                            {% endfor %}
-                        </div>
-
-                        <!-- Collapsible Form Chart Container inside card -->
-                        <div id="form-chart-modal" class="hidden p-6 border-t border-amber-500/10 bg-amber-500/[0.02]">
-                            <div class="flex items-center justify-between mb-4">
-                                <h4 class="text-xs font-black uppercase tracking-widest text-amber-500">Formutvikling</h4>
-                                <button type="button" onclick="toggleFormChartModal()" class="text-xs text-gray-400 hover:text-secondary"><i class="fas fa-times"></i></button>
-                            </div>
-                            <div style="height: 260px; position: relative;" class="w-full">
-                                <canvas id="formChart"></canvas>
-                            </div>
-                        </div>
-                    </div>
+                    <button type="button" id="tab-form-btn" onclick="switchLeaderboardTab('form')" class="pb-2.5 -mb-px text-sm font-medium border-b-2 border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors">
+                        Formkurve
+                    </button>
                     {% endif %}
                 </div>
+
+                <!-- TAB 1: TOTALTABELL -->
+                <div id="tab-content-total" class="space-y-4">
+                    <div class="overflow-x-auto max-h-[520px] overflow-y-auto custom-scrollbar">
+                        <table class="w-full border-collapse">
+                            <tbody class="divide-y divide-[var(--border-color)]">
+                                {% for player_stat in stats %}
+                                <tr class="{% if player_stat.player.user == user %}font-semibold{% endif %}">
+                                    <td class="py-3 pr-3">
+                                        <div class="flex items-baseline gap-3">
+                                            <span class="w-5 text-[13px] text-[var(--text-secondary)]">{{ forloop.counter }}.</span>
+                                            <div>
+                                                <p class="text-sm font-medium text-[var(--text-primary)] leading-snug">@{{ player_stat.player.nickname }}</p>
+                                                <p class="text-[13px] text-[var(--text-secondary)]">
+                                                    {{ player_stat.rounds_played }} rundar · snitt {{ player_stat.average_points_per_round|floatformat:1 }}
+                                                </p>
+                                            </div>
+                                        </div>
+                                    </td>
+                                    <td class="py-3 text-right">
+                                        <span class="text-sm font-medium text-[var(--text-secondary)]">{{ player_stat.total_points }}</span>
+                                    </td>
+                                </tr>
+                                {% empty %}
+                                <tr>
+                                    <td colspan="2" class="py-4 text-sm text-[var(--text-secondary)]">Ingen poeng enno.</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="pt-3 border-t border-[var(--border-color)]">
+                        <a href="{% url 'round_winners' %}" class="text-sm font-medium text-[var(--accent-primary)] hover:underline">Alle vinnarar <i class="fas fa-arrow-right text-[13px] ml-1"></i></a>
+                    </div>
+                </div>
+
+                <!-- TAB 2: FORMKURVE -->
+                {% if form_data %}
+                <div id="tab-content-form" class="hidden space-y-4">
+                    <div class="flex items-baseline justify-between">
+                        <p class="text-[13px] text-[var(--text-secondary)]">Poeng siste {{ form_data.num_rounds }} rund{{ form_data.num_rounds|pluralize:"e,ar" }}</p>
+                        <button type="button" onclick="toggleFormChartModal()" class="text-[13px] font-medium text-[var(--accent-primary)] hover:underline cursor-pointer">
+                            Diagram
+                        </button>
+                    </div>
+
+                    <!-- Collapsible Form Chart Container -->
+                    <div id="form-chart-modal" class="hidden py-4 border-t border-b border-[var(--border-color)]">
+                        <div class="flex items-center justify-between mb-3">
+                            <h4 class="text-sm font-semibold text-[var(--text-primary)]" style="font-family: var(--font-sans);">Formutvikling</h4>
+                            <button type="button" onclick="toggleFormChartModal()" class="text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)]" aria-label="Lukk diagram"><i class="fas fa-times"></i></button>
+                        </div>
+                        <div style="height: 240px; position: relative;" class="w-full">
+                            <canvas id="formChart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="divide-y divide-[var(--border-color)]">
+                        {% for p_stat in form_data.leaderboard %}
+                        <div class="py-3 flex items-center justify-between gap-3">
+                            <div class="flex items-baseline gap-3 min-w-0">
+                                <span class="w-5 text-[13px] text-[var(--text-secondary)] shrink-0">{{ forloop.counter }}.</span>
+                                <div class="min-w-0">
+                                    <p class="text-sm font-medium text-[var(--text-primary)] truncate">@{{ p_stat.nickname }}</p>
+                                    <p class="text-[13px] text-[var(--text-secondary)]">
+                                        {{ p_stat.rounds_played }}/{{ form_data.num_rounds }} rundar · snitt {{ p_stat.avg_points }}p
+                                    </p>
+                                </div>
+                            </div>
+                            <div class="text-right shrink-0">
+                                <span class="text-sm font-medium text-[var(--text-secondary)] block">{{ p_stat.total_points }}p</span>
+                                <div class="flex items-center justify-end gap-1.5 mt-0.5 text-[13px] text-[var(--text-secondary)]">
+                                    {% for sc in p_stat.recent_scores %}
+                                    <span>{{ sc }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
             </section>
         </div>
+
     </div>
 </div>
 
@@ -491,17 +475,82 @@
         const totalContent = document.getElementById('tab-content-total');
         const formContent = document.getElementById('tab-content-form');
 
+        const activeClasses = 'pb-2.5 -mb-px text-sm font-semibold border-b-2 border-[var(--accent-primary)] text-[var(--text-primary)] transition-colors';
+        const inactiveClasses = 'pb-2.5 -mb-px text-sm font-medium border-b-2 border-transparent text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors';
+
         if (tab === 'form' && formContent) {
             totalContent.classList.add('hidden');
             formContent.classList.remove('hidden');
-            formBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 bg-amber-500 text-white shadow-md';
-            totalBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white';
+            if (formBtn) formBtn.className = activeClasses;
+            if (totalBtn) totalBtn.className = inactiveClasses;
         } else {
             if (formContent) formContent.classList.add('hidden');
             totalContent.classList.remove('hidden');
-            totalBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 bg-yellow-500 text-white shadow-md';
-            formBtn.className = 'flex-1 py-2.5 px-3 rounded-xl text-xs font-bold transition-all duration-200 flex items-center justify-center gap-2 text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white';
+            if (totalBtn) totalBtn.className = activeClasses;
+            if (formBtn) formBtn.className = inactiveClasses;
         }
+    }
+
+    function copyBoxToClipboard(boxKey, btn) {
+        let lines = [];
+        const username = "{{ user.username|escapejs }}";
+
+        if (boxKey === 'top_voters') {
+            lines.push(`**Fått mest poeng frå** (@${username})`);
+            document.querySelectorAll('#list-top-voters li').forEach(el => {
+                lines.push(`- ${el.dataset.label}: ${el.dataset.value}`);
+            });
+        } else if (boxKey === 'top_given') {
+            lines.push(`**Gitt mest poeng til** (@${username})`);
+            document.querySelectorAll('#list-top-given li').forEach(el => {
+                lines.push(`- ${el.dataset.label}: ${el.dataset.value}`);
+            });
+        } else if (boxKey === 'top_12') {
+            lines.push(`**12-poengarar** (@${username})`);
+            document.querySelectorAll('#list-top-12 a').forEach(el => {
+                lines.push(`- ${el.dataset.artist} – ${el.dataset.title}`);
+            });
+        } else if (boxKey === 'previous_songs') {
+            lines.push(`**Bidragshistorikk** (@${username})`);
+            document.querySelectorAll('#list-previous-songs > div').forEach(el => {
+                const score = el.dataset.score ? ` – ${el.dataset.score}` : '';
+                lines.push(`- ${el.dataset.artist} – ${el.dataset.title} (${el.dataset.round})${score}`);
+            });
+        } else if (boxKey === 'trend' && window.trendChart) {
+            lines.push(`**Plasseringshistorikk** (@${username})`);
+            const labels = window.trendChart.data.labels || [];
+            const data = window.trendChart.data.datasets[0]?.data || [];
+            labels.forEach((lbl, idx) => {
+                lines.push(`- ${lbl}: ${data[idx]}. plass`);
+            });
+        } else if (boxKey === 'leaderboard') {
+            const formContent = document.getElementById('tab-content-form');
+            const isFormVisible = formContent && !formContent.classList.contains('hidden');
+            if (isFormVisible) {
+                lines.push('**Stillinga – Formkurve**');
+                formContent.querySelectorAll('.divide-y > div').forEach((row, idx) => {
+                    const name = row.querySelector('p.font-medium')?.textContent?.trim() || '';
+                    const pts = row.querySelector('.text-right span')?.textContent?.trim() || '';
+                    lines.push(`${idx + 1}. ${name} – ${pts}`);
+                });
+            } else {
+                lines.push('**Stillinga – Totaltabell**');
+                document.querySelectorAll('#tab-content-total tbody tr').forEach((row, idx) => {
+                    const name = row.querySelector('p.font-medium')?.textContent?.trim();
+                    const pts = row.querySelector('td:last-child span')?.textContent?.trim();
+                    if (name) lines.push(`${idx + 1}. ${name} – ${pts}p`);
+                });
+            }
+        }
+
+        const text = lines.join('\n');
+        if (!text) return;
+        navigator.clipboard.writeText(text).then(() => {
+            if (!btn) return;
+            const orig = btn.textContent;
+            btn.textContent = 'Kopiert!';
+            setTimeout(() => { btn.textContent = orig; }, 2000);
+        });
     }
 
     function toggleFormChartModal() {
@@ -510,6 +559,7 @@
             modal.classList.toggle('hidden');
             if (!modal.classList.contains('hidden') && window.formChart) {
                 window.formChart.resize();
+                window.formChart.update();
             }
         }
     }

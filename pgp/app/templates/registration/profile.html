@@ -1,59 +1,48 @@
 {% extends 'base.html' %}
 
-{% block title %}pGP - Min Profil{% endblock %}
+{% block title %}pGP - Min profil{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto space-y-12 px-4 md:px-0 py-10">
+<div class="space-y-10 py-2">
     
-    <!-- Hero Header -->
-    <header class="flex flex-col md:flex-row items-center gap-8 md:gap-12 text-center md:text-left">
-        <div class="relative">
-            <div class="absolute -inset-4 bg-indigo-500/20 blur-3xl rounded-full"></div>
-            <div class="w-32 h-32 md:w-40 md:h-40 bg-white dark:bg-slate-800 rounded-[2.5rem] md:rounded-[3.5rem] flex items-center justify-center text-5xl md:text-6xl text-indigo-500 shadow-2xl relative border-4 border-indigo-500/10 transition-transform hover:scale-105 duration-300">
-                {{ user.username|slice:":1"|upper }}
-            </div>
-        </div>
-        <div class="space-y-3">
-            <h1 class="text-4xl md:text-6xl font-black uppercase tracking-tighter text-secondary leading-none">
-                {{ user.username }}
-            </h1>
-            <div class="flex flex-wrap justify-center md:justify-start gap-4">
-               <span class="badge badge-success !px-3 !py-1 !text-[10px] uppercase font-bold tracking-widest border border-green-500/20 bg-green-500/5">Brukar sidan {{ user.date_joined|date:"M 'y" }}</span>
-               <span class="badge !bg-indigo-500/10 !text-indigo-400 !px-3 font-bold !text-[10px] uppercase border border-indigo-500/20">{% if player %}{{ player.nickname }}{% else %}Spelar profil manglar{% endif %}</span>
-            </div>
-        </div>
+    <!-- Header -->
+    <header class="pb-4 border-b border-[var(--border-color)] space-y-1">
+        <h1 class="text-2xl font-semibold text-[var(--text-primary)]">{{ user.username }}</h1>
+        <p class="text-sm text-[var(--text-secondary)]">
+            Brukar sidan {{ user.date_joined|date:"F Y" }}{% if player %} · {{ player.nickname }}{% endif %}
+        </p>
     </header>
 
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
         
         <!-- Left: Forms & Settings -->
         <div class="lg:col-span-2 space-y-10">
-            <!-- Account Settings Card -->
-            <section class="card !rounded-[3rem] shadow-2xl border-2 border-indigo-500/10 space-y-8">
-                <h2 class="text-lg font-black uppercase tracking-widest opacity-40 flex items-center">
-                    <i class="fas fa-id-card mr-3 text-indigo-500 text-base"></i> Kontoinformasjon
-                </h2>
-                <form method="post" class="space-y-8">
+            <!-- Account Settings -->
+            <section class="card space-y-6">
+                <h2 class="text-xl font-semibold text-[var(--text-primary)]">Kontoinformasjon</h2>
+                <form method="post" class="space-y-5">
                     {% csrf_token %}
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
-                        <div class="space-y-3">
-                            <label for="{{ form.username.id_for_label }}" class="text-[10px] font-black uppercase tracking-widest opacity-40 ml-2">Brukarnamn</label>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="space-y-1.5">
+                            <label for="{{ form.username.id_for_label }}" class="block text-sm font-medium text-[var(--text-primary)]">Brukarnamn</label>
                             {{ form.username }}
-                            <p class="text-[9px] opacity-30 uppercase font-bold ml-2">{{ form.username.help_text|striptags }}</p>
+                            {% if form.username.help_text %}
+                            <p class="text-[13px] text-[var(--text-secondary)]">{{ form.username.help_text|striptags }}</p>
+                            {% endif %}
                         </div>
-                        <div class="space-y-3">
-                            <label for="{{ form.email.id_for_label }}" class="text-[10px] font-black uppercase tracking-widest opacity-40 ml-2">E-postadresse</label>
+                        <div class="space-y-1.5">
+                            <label for="{{ form.email.id_for_label }}" class="block text-sm font-medium text-[var(--text-primary)]">E-postadresse</label>
                             {{ form.email }}
                             {% if form.email.errors %}
-                                <p class="text-[9px] text-red-500 font-bold uppercase ml-2 mt-1">{{ form.email.errors.0 }}</p>
+                                <p class="text-[13px] text-[var(--accent-primary)]">{{ form.email.errors.0 }}</p>
                             {% endif %}
                         </div>
                     </div>
-                    <div class="pt-6 border-t border-gray-100 dark:border-gray-800 flex justify-between items-center">
-                        <a href="/" class="text-[10px] font-black uppercase tracking-widest text-secondary opacity-40 hover:opacity-100 transition-opacity">
-                            <i class="fas fa-chevron-left mr-1"></i> Tilbake
+                    <div class="pt-4 border-t border-[var(--border-color)] flex justify-between items-center">
+                        <a href="/" class="text-sm text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:underline">
+                            <i class="fas fa-arrow-left text-[13px] mr-1"></i> Tilbake
                         </a>
-                        <button type="submit" class="btn btn-primary !rounded-2xl !px-10 !py-4 text-xs font-black tracking-widest uppercase shadow-xl shadow-indigo-500/30">
+                        <button type="submit" class="btn btn-primary" style="border-radius: 3px;">
                             Lagre endringar
                         </button>
                     </div>
@@ -62,20 +51,18 @@
 
             <!-- Ranking History Chart -->
             {% if chart_data and player %}
-            <section class="card !rounded-[3rem] shadow-xl space-y-8">
-                <div class="flex items-center justify-between gap-4 flex-col md:flex-row">
-                    <div class="space-y-1 text-center md:text-left">
-                        <h2 class="text-lg font-black uppercase tracking-widest opacity-40 flex items-center justify-center md:justify-start">
-                            <i class="fas fa-chart-line mr-3 text-indigo-500 text-base"></i> Plassering Over Tid
-                        </h2>
-                        <p class="text-[9px] font-bold uppercase tracking-widest opacity-30">Historisk oversikt over dine plasseringar i pGP</p>
+            <section class="card space-y-4 pt-4 border-t border-[var(--border-color)]">
+                <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2">
+                    <div>
+                        <h2 class="text-xl font-semibold text-[var(--text-primary)]">Plassering over tid</h2>
+                        <p class="text-[13px] text-[var(--text-secondary)]">Historisk oversikt over plasseringane dine i pGP</p>
                     </div>
-                    <div class="flex gap-2">
-                        <button onclick="resetChart()" class="btn !bg-gray-100 dark:!bg-slate-800 !text-secondary !text-[10px] font-bold !rounded-xl !px-4 !py-2 border border-gray-200 dark:border-gray-700">Nullstill</button>
-                        <button onclick="showLatest()" class="btn !bg-indigo-500/10 !text-indigo-400 !text-[10px] font-bold !rounded-xl !px-4 !py-2 border border-indigo-500/20">Nyaste 10</button>
+                    <div class="flex gap-4 text-[13px]">
+                        <button onclick="resetChart()" class="text-[var(--accent-primary)] hover:underline font-medium">Nullstill</button>
+                        <button onclick="showLatest()" class="text-[var(--accent-primary)] hover:underline font-medium">Nyaste 10</button>
                     </div>
                 </div>
-                <div class="h-80 w-full bg-gray-50/30 dark:bg-slate-900/40 rounded-[2rem] p-6 relative">
+                <div style="height: 300px; position: relative;" class="w-full">
                     <canvas id="rankingChart"></canvas>
                 </div>
             </section>
@@ -83,58 +70,54 @@
         </div>
 
         <!-- Right: Stats & History -->
-        <div class="lg:col-span-1 space-y-10">
+        <div class="lg:col-span-1 space-y-8">
             <!-- Stats Grid -->
             {% if player and player.stats %}
-            <section class="grid grid-cols-2 gap-4">
-                 <div class="card !p-6 text-center space-y-2 !rounded-3xl hover:border-indigo-500 transition-colors shadow-lg">
-                    <div class="text-2xl font-black text-indigo-500 leading-none">{{ player.stats.total_points }}</div>
-                    <span class="text-[9px] uppercase font-bold opacity-40 leading-tight">Totale poeng</span>
-                 </div>
-                 <div class="card !p-6 text-center space-y-2 !rounded-3xl hover:border-green-500 transition-colors shadow-lg">
-                    <div class="text-2xl font-black text-green-500 leading-none">{{ player.stats.rounds_played }}</div>
-                    <span class="text-[9px] uppercase font-bold opacity-40 leading-tight">Rundar spela</span>
-                 </div>
-                 <div class="card !p-6 text-center space-y-2 !rounded-3xl hover:border-yellow-500 transition-colors shadow-lg border-2 border-yellow-500/10">
-                    <div class="text-2xl font-black text-yellow-500 leading-none">{{ player.stats.wins }}</div>
-                    <span class="text-[9px] uppercase font-bold opacity-40 leading-tight">Totale sigrar</span>
-                 </div>
-                 <div class="card !p-6 text-center space-y-2 !rounded-3xl hover:border-blue-500 transition-colors shadow-lg">
-                    <div class="text-2xl font-black text-blue-500 leading-none">{{ player.stats.average_points_per_round|floatformat:1 }}</div>
-                    <span class="text-[9px] uppercase font-bold opacity-40 leading-tight">Snittper runde</span>
-                 </div>
+            <section class="card space-y-4">
+                <h2 class="text-xl font-semibold text-[var(--text-primary)]">Nøkkeltal</h2>
+                <div class="grid grid-cols-2 gap-6 pt-2 border-t border-[var(--border-color)]">
+                    <div>
+                        <p class="text-[13px] text-[var(--text-secondary)]">Totale poeng</p>
+                        <p class="text-xl font-semibold text-[var(--text-primary)]">{{ player.stats.total_points }}</p>
+                    </div>
+                    <div>
+                        <p class="text-[13px] text-[var(--text-secondary)]">Rundar spela</p>
+                        <p class="text-xl font-semibold text-[var(--text-primary)]">{{ player.stats.rounds_played }}</p>
+                    </div>
+                    <div>
+                        <p class="text-[13px] text-[var(--text-secondary)]">Sigrar</p>
+                        <p class="text-xl font-semibold text-[var(--text-primary)]">{{ player.stats.wins }}</p>
+                    </div>
+                    <div>
+                        <p class="text-[13px] text-[var(--text-secondary)]">Snitt per runde</p>
+                        <p class="text-xl font-semibold text-[var(--text-primary)]">{{ player.stats.average_points_per_round|floatformat:1 }}</p>
+                    </div>
+                </div>
             </section>
             {% endif %}
 
             <!-- My History (Organizer) -->
             {% if organizer_rounds %}
-            <section class="card !rounded-[2.5rem] shadow-xl space-y-6">
-                <h2 class="text-[11px] font-black uppercase tracking-widest opacity-40 border-b border-gray-50 dark:border-gray-800 pb-4">
-                    Mine rundar som arrangør
-                </h2>
-                <div class="space-y-3">
+            <section class="card space-y-4 pt-4 border-t border-[var(--border-color)]">
+                <h2 class="text-xl font-semibold text-[var(--text-primary)]">Mine rundar som arrangør</h2>
+                <div class="divide-y divide-[var(--border-color)] border-t border-[var(--border-color)]">
                     {% for round in organizer_rounds|slice:":5" %}
-                    <a href="{% url 'round_detail' round.id %}" class="flex items-center justify-between p-4 bg-gray-50/50 dark:bg-slate-900/40 rounded-2xl border border-gray-100 dark:border-gray-800 hover:border-indigo-500 transition-all group">
+                    <a href="{% url 'round_detail' round.id %}" class="flex items-center justify-between py-3 group">
                          <div class="min-w-0 pr-4">
-                            <p class="text-xs font-bold truncate group-hover:text-indigo-400 leading-tight transition-colors">{{ round.name }}</p>
-                            <p class="text-[9px] opacity-40 font-bold uppercase tracking-tight">{{ round.start_date|date:"F Y" }}</p>
+                            <p class="text-sm font-medium text-[var(--text-primary)] truncate group-hover:text-[var(--accent-primary)]">{{ round.name }}</p>
+                            <p class="text-[13px] text-[var(--text-secondary)]">{{ round.start_date|date:"F Y" }}</p>
                          </div>
-                         <div class="flex-shrink-0">
-                            {% if round.round_finished %}
-                                <span class="bg-gray-100 dark:bg-slate-800 text-secondary text-[8px] font-black uppercase px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-700 opacity-60">Ferdig</span>
-                            {% else %}
-                                <span class="bg-indigo-500/10 text-indigo-400 text-[8px] font-black uppercase px-2 py-1 rounded-lg border border-indigo-500/20">Aktiv</span>
-                            {% endif %}
-                         </div>
+                         <span class="text-[13px] text-[var(--text-secondary)] shrink-0">
+                            {% if round.round_finished %}Ferdig{% else %}Aktiv{% endif %}
+                         </span>
                     </a>
                     {% endfor %}
-                    
-                    {% if organizer_rounds|length > 5 %}
-                    <div class="pt-2 text-center">
-                        <a href="{% url 'round_list' %}" class="text-[10px] font-black uppercase tracking-widest text-indigo-400 opacity-60 hover:opacity-100 transition-opacity">Sjå heile historia ({{ organizer_rounds|length }})</a>
-                    </div>
-                    {% endif %}
                 </div>
+                {% if organizer_rounds|length > 5 %}
+                <div>
+                    <a href="{% url 'round_list' %}" class="text-sm font-medium text-[var(--accent-primary)] hover:underline">Sjå alle ({{ organizer_rounds|length }})</a>
+                </div>
+                {% endif %}
             </section>
             {% endif %}
         </div>
@@ -142,20 +125,18 @@
 </div>
 
 <style>
-    /* Styling for Django-injected fields */
     .lg\:col-span-2 input[type="text"], 
     .lg\:col-span-2 input[type="email"] {
         width: 100%;
-        background-color: rgba(var(--bg-app), 0.5);
-        border: 1px solid rgba(var(--text-primary), 0.05);
-        border-radius: 1rem;
-        padding: 1rem 1.5rem;
+        background-color: var(--bg-app);
+        color: var(--text-primary);
+        border: 1px solid var(--border-color);
+        border-radius: 3px;
+        padding: 0.625rem 0.875rem;
         font-size: 0.875rem;
-        transition: all 0.3s;
-        box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+        outline: none;
     }
-    .dark .lg\:col-span-2 input { background: rgba(15, 23, 42, 0.5) !important; color: white !important; }
-    .lg\:col-span-2 input:focus { border-color: #6366f1; outline: none; }
+    .lg\:col-span-2 input:focus { border-color: var(--accent-primary); }
 </style>
 
 {% if chart_data %}

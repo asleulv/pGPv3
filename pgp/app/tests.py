@@ -137,3 +137,27 @@ class CombinedSongSearchTest(TestCase):
         artists = self._search('diana ro')
         self.assertEqual(set(artists), {'Diana Ross', 'Diana Ross And the Supremes'})
         self.assertNotIn('Madiana Rosenhoff', artists)
+
+
+class HomeHeroStatusTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(username='hero_user', password='pw')
+        self.player = Player.objects.get(user=self.user)
+        self.client.login(username='hero_user', password='pw')
+
+    def test_home_hero_status_no_active_round(self):
+        response = self.client.get(reverse('home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Ingen aktiv runde no.')
+
+    def test_home_hero_status_active_round_needs_song(self):
+        Round.objects.create(
+            name='Haustrunde',
+            description='Test',
+            start_date=timezone.now() + timezone.timedelta(days=2),
+            end_date=timezone.now() + timezone.timedelta(days=5),
+            organizer=self.user,
+        )
+        response = self.client.get(reverse('home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Hugs frist for å levere låt til Haustrunde:')

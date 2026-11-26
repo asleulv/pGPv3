@@ -3,67 +3,40 @@
 {% block title %}pGP - Vinnarar{% endblock %}
 
 {% block content %}
-<div class="max-w-5xl mx-auto space-y-12 px-4 md:px-0">
-    
-    <!-- Hero Header -->
-    <header class="text-center space-y-4">
-        <div class="relative inline-block">
-            <div class="absolute -inset-4 bg-yellow-500/20 blur-2xl rounded-full"></div>
-            <i class="fas fa-trophy text-5xl md:text-6xl text-yellow-500 relative"></i>
-        </div>
-        <h1 class="text-3xl md:text-5xl font-extrabold uppercase tracking-widest text-secondary">
-            pGP Hall of Fame
-        </h1>
-        <p class="text-sm font-bold uppercase tracking-widest opacity-40">Dei historiske vinnarane av pGP-rundane</p>
+<div class="space-y-8 py-2">
+
+    <header class="pb-4 border-b border-[var(--border-color)]">
+        <h1 class="text-2xl font-semibold text-[var(--text-primary)]">Vinnarar</h1>
     </header>
 
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-8 pb-20">
+    {% if winners %}
+    <div class="divide-y divide-[var(--border-color)] border-b border-[var(--border-color)]">
         {% for winner in winners %}
-        <div class="card !p-0 !rounded-[2.5rem] overflow-hidden group hover:scale-[1.02] transition-transform duration-300 shadow-xl dark:shadow-2xl">
-            <div class="p-8 pb-0 space-y-1">
-                <small class="text-[10px] font-extrabold uppercase tracking-widest text-indigo-500 opacity-60">{{ winner.date_added|date:"F Y" }}</small>
-                <h2 class="text-2xl font-black text-secondary">{{ winner.round_name }}</h2>
+        <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <p class="text-[13px] text-[var(--text-secondary)]">
+                    {{ winner.date_added|date:"j. F Y" }}{% if winner.organizer %} · Arrangør: {{ winner.organizer }}{% endif %}
+                </p>
+                <h2 class="text-lg font-medium text-[var(--text-primary)]" style="font-family: var(--font-sans);">
+                    {{ winner.round_name }}
+                </h2>
+                <p class="text-sm text-[var(--text-primary)]">
+                    Vinnar: <span class="font-medium">{{ winner.winning_player_nickname }}</span> — {{ winner.artist }} – {{ winner.song_title }}
+                </p>
             </div>
-            
-            <div class="p-8 space-y-8 flex flex-col h-full">
-                <div class="space-y-1">
-                    <span class="text-[10px] font-bold uppercase tracking-widest opacity-40">Vinnar</span>
-                    <div class="flex items-center space-x-3">
-                        <div class="w-8 h-8 bg-yellow-500/10 text-yellow-500 rounded-full flex items-center justify-center font-bold text-xs">
-                            {{ winner.winning_player_nickname|slice:":1"|upper }}
-                        </div>
-                        <p class="text-lg font-bold text-secondary">{{ winner.winning_player_nickname }}</p>
-                    </div>
-                </div>
-
-                <div class="bg-gray-50/50 dark:bg-slate-900/30 p-6 rounded-3xl border border-gray-100 dark:border-gray-800 space-y-4">
-                    <div class="space-y-1">
-                        <span class="text-[10px] font-bold uppercase tracking-widest opacity-40">Sigerslåt</span>
-                        <p class="text-sm md:text-base font-bold text-indigo-400 italic">"{{ winner.song_title }}"</p>
-                        <p class="text-xs opacity-60 font-medium">Laget av: <span class="font-bold opacity-100">{{ winner.artist }}</span></p>
-                    </div>
-                    <a href="{{ winner.spotify_url }}" target="_blank" class="btn !bg-green-500/10 !text-green-500 !border-green-500/20 w-full !text-xs font-bold !rounded-2xl">
-                        <i class="fab fa-spotify mr-2"></i> Lytt på Spotify
-                    </a>
-                </div>
-
-                <div class="pt-6 mt-auto border-t border-gray-50 dark:border-gray-800 flex items-center justify-between">
-                   <div class="text-[10px] uppercase font-bold opacity-30">
-                        Arrangør: <span class="opacity-100 text-secondary">{{ winner.organizer }}</span>
-                   </div>
-                   <div class="w-8 h-8 flex items-center justify-center text-yellow-500/20 group-hover:text-yellow-500 transition-colors">
-                        <i class="fas fa-medal text-xl"></i>
-                   </div>
-                </div>
+            {% if winner.spotify_url %}
+            <div class="shrink-0">
+                <a href="{{ winner.spotify_url }}" target="_blank" class="text-sm font-medium text-[var(--accent-primary)] hover:underline">
+                    Opne i Spotify <i class="fas fa-arrow-right text-[13px] ml-1"></i>
+                </a>
             </div>
-        </div>
-        {% empty %}
-        <div class="col-span-full py-20 text-center opacity-30">
-            <i class="fas fa-ghost text-6xl mb-4"></i>
-            <p class="text-xl font-bold">Ingen vinnarar enno...</p>
-            <p class="text-sm">Kampane er framleis i gang.</p>
+            {% endif %}
         </div>
         {% endfor %}
     </div>
+    {% else %}
+    <p class="text-[var(--text-secondary)]">Ingen vinnarar enno. Den første blir kåra når ei runde er ferdig.</p>
+    {% endif %}
+
 </div>
 {% endblock %}

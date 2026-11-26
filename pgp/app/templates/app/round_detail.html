@@ -4,188 +4,130 @@
 {% block title %}pGP: {{ round.name }}{% endblock %}
 
 {% block content %}
-<div class="max-w-7xl mx-auto space-y-12 px-4 md:px-0 py-6">
+<div class="space-y-10 py-2">
     
-    <!-- Hero / Welcome Header -->
-    <section class="card !p-8 md:!p-12 !rounded-[3rem] shadow-2xl relative overflow-hidden border-2 border-indigo-500/10">
-        <div class="absolute top-0 right-0 p-8 opacity-5 select-none pointer-events-none hidden md:block">
-            <i class="fas fa-record-vinyl text-[12rem] animate-spin-slow"></i>
+    <!-- Header -->
+    <header class="pb-6 border-b border-[var(--border-color)] space-y-4">
+        <div class="flex flex-wrap items-center gap-2 text-[13px] text-[var(--text-secondary)]">
+            <span>{% if round.round_finished %}Avslutta{% else %}Aktiv{% endif %}</span>
+            <span>·</span>
+            <span>Arrangør: <span class="text-[var(--text-primary)]">@{{ round.organizer.username }}</span></span>
+            {% if player_votes %}
+                <span>·</span>
+                <span class="text-[var(--text-primary)]">Din stemme er levert</span>
+            {% endif %}
         </div>
-        
-        <div class="relative z-10 space-y-6">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-6">
-                <div class="space-y-4">
-                    <div class="flex items-center gap-3">
-                        <span class="badge badge-primary !px-3 font-bold !text-[9px] uppercase tracking-widest">pGP Runde</span>
-                        {% if round.round_finished %}
-                            <span class="badge !bg-gray-100 !text-gray-500 !px-3 font-bold !text-[9px] uppercase tracking-widest border border-gray-200">Avslutta</span>
-                        {% else %}
-                            <span class="badge badge-success !px-3 font-bold !text-[9px] uppercase tracking-widest border border-green-500/20">Aktiv</span>
-                        {% endif %}
-                    </div>
-                    <h1 class="text-4xl md:text-6xl font-black uppercase tracking-tighter text-secondary leading-none">
-                        {{ round.name }}
-                    </h1>
-                </div>
-                <div class="flex items-center gap-4 bg-gray-50/50 dark:bg-slate-900/50 p-4 rounded-3xl border border-gray-100 dark:border-gray-800">
-                    <div class="text-right">
-                        <p class="text-[9px] font-black uppercase tracking-widest opacity-30">Arrangør</p>
-                        <p class="text-sm font-bold text-indigo-400">@{{ round.organizer.username }}</p>
-                    </div>
-                     <div class="w-10 h-10 bg-indigo-500 text-white rounded-xl flex items-center justify-center text-lg shadow-lg shadow-indigo-500/20">
-                        {{ round.organizer.username|slice:":1"|upper }}
-                    </div>
-                </div>
-            </div>
 
-            <div class="flex flex-wrap gap-8 pt-4">
-                <div class="space-y-1">
-                    <p class="text-[9px] font-black uppercase tracking-widest opacity-30">Bidragsfrist</p>
-                    <p class="text-xs font-bold flex items-center"><i class="fas fa-calendar-alt mr-2 text-indigo-400"></i> {{ round.start_date|date:"d. F Y H:i" }}</p>
-                </div>
-                <div class="space-y-1">
-                    <p class="text-[9px] font-black uppercase tracking-widest opacity-30">Stemmefrist</p>
-                    <p class="text-xs font-bold flex items-center"><i class="fas fa-clock mr-2 text-indigo-400"></i> {{ round.end_date|date:"d. F Y H:i" }}</p>
-                </div>
-                {% if player_votes %}
-                <div class="space-y-1">
-                    <p class="text-[9px] font-black uppercase tracking-widest opacity-30">Status</p>
-                    <p class="text-xs font-bold text-green-500 flex items-center"><i class="fas fa-check-circle mr-2"></i> Din stemme er levert</p>
-                </div>
-                {% endif %}
-            </div>
+        <h1 class="text-2xl md:text-3xl font-semibold text-[var(--text-primary)]">{{ round.name }}</h1>
 
-            <div class="pt-6 border-t border-gray-100 dark:border-gray-800">
-                <p class="text-sm leading-relaxed opacity-70 max-w-3xl italic">
-                    {{ round.description|linebreaksbr }}
-                </p>
+        <div class="flex flex-wrap gap-8 text-sm">
+            <div>
+                <span class="block text-[13px] text-[var(--text-secondary)]">Bidragsfrist</span>
+                <span class="font-medium text-[var(--text-primary)]">{{ round.start_date|date:"j. b \k\l. H.i" }}</span>
+            </div>
+            <div>
+                <span class="block text-[13px] text-[var(--text-secondary)]">Stemmefrist</span>
+                <span class="font-medium text-[var(--text-primary)]">{{ round.end_date|date:"j. b \k\l. H.i" }}</span>
             </div>
         </div>
-    </section>
+
+        {% if round.description %}
+        <p class="text-sm text-[var(--text-secondary)] max-w-3xl leading-relaxed pt-2">
+            {{ round.description|linebreaksbr }}
+        </p>
+        {% endif %}
+    </header>
 
     <!-- Main Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
         
         <!-- Left: Status & Actions -->
-        <div class="lg:col-span-1 space-y-10">
+        <div class="lg:col-span-1 space-y-8">
             
             <!-- Voting Display for User -->
             {% if player_votes %}
-            <section class="card !rounded-3xl shadow-xl space-y-6">
-                <div class="flex items-center justify-between">
-                    <h2 class="text-xs font-black uppercase tracking-widest opacity-40">Dine stemmer</h2>
-                    <button onclick="copyVotesToClipboard()" class="text-indigo-400 hover:text-indigo-500 text-xs transition-colors">
-                        <i class="fas fa-copy mr-1"></i> Kopier
-                    </button>
+            <section class="card space-y-4">
+                <div class="flex items-baseline justify-between">
+                    <h2 class="text-base font-medium text-[var(--text-primary)]" style="font-family: var(--font-sans);">Dine stemmer</h2>
+                    <button onclick="copyVotesToClipboard()" class="text-[13px] text-[var(--accent-primary)] hover:underline">Kopier</button>
                 </div>
-                <ul id="votes-list" class="space-y-3">
+                <ul id="votes-list" class="divide-y divide-[var(--border-color)] border-t border-[var(--border-color)]">
                     {% for vote in player_votes %}
-                    <li class="flex items-center gap-3 p-3 bg-gray-50/50 dark:bg-slate-900/40 rounded-2xl border border-gray-100 dark:border-gray-800 group">
-                        <span class="w-8 h-8 flex items-center justify-center rounded-xl bg-indigo-500 text-white text-xs font-black shadow-lg shadow-indigo-500/20">{{ vote.score }}</span>
+                    <li class="flex items-center justify-between gap-3 py-2.5 text-sm">
                         <div class="min-w-0">
-                            <p class="text-[11px] font-bold text-secondary truncate">{{ vote.song.artist }}</p>
-                            <p class="text-[9px] opacity-40 truncate">{{ vote.song.title }}</p>
+                            <p class="font-medium text-[var(--text-primary)] truncate">{{ vote.song.artist }}</p>
+                            <p class="text-[13px] text-[var(--text-secondary)] truncate">{{ vote.song.title }}</p>
                         </div>
+                        <span class="font-medium text-[var(--text-secondary)] shrink-0">{{ vote.score }}p</span>
                     </li>
                     {% endfor %}
                 </ul>
             </section>
             {% elif player_song and round.playlist_released and round.end_date > now and not round.round_finished %}
-            <!-- Voting Action Button for Players who haven't voted yet -->
-            <section class="card !rounded-3xl shadow-xl bg-gradient-to-br from-indigo-600 to-indigo-700 text-white p-8 space-y-6 text-center transform hover:scale-[1.02] transition-transform shadow-indigo-500/30">
-                <div class="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center mx-auto text-3xl animate-pulse">
-                    <i class="fas fa-envelope-open-text"></i>
-                </div>
-                <div class="space-y-2">
-                    <h2 class="text-xl font-black uppercase tracking-tighter italic">Klar med poenga?</h2>
-                    <p class="text-xs text-white/70 font-medium leading-relaxed">Pakk ut instrumenta dine og lever stemmene dine i runden no!</p>
-                </div>
-                <a href="{% url 'vote_form' round.pk %}" class="btn !bg-white !text-indigo-600 !rounded-2xl !py-4 w-full font-black uppercase tracking-widest text-xs shadow-xl">
-                    OPNE STEMMESKJEMA <i class="fas fa-external-link-alt ml-2"></i>
+            <!-- Voting Action -->
+            <section class="card space-y-4">
+                <h2 class="text-lg font-semibold text-[var(--text-primary)]">Røysting er open</h2>
+                <p class="text-sm text-[var(--text-secondary)]">Vel dei ti beste bidraga i runda.</p>
+                <a href="{% url 'vote_form' round.pk %}" class="btn btn-primary w-full text-center" style="border-radius: 3px;">
+                    Opne stemmeskjema
                 </a>
             </section>
             {% endif %}
 
-            <!-- If round not finished and user is organizer -->
+            <!-- Organizer Panel -->
             {% if is_organizer and not round.round_finished %}
-                <section class="card !rounded-[2.5rem] border-2 border-red-500/20 bg-red-50/30 dark:bg-red-900/5 space-y-8">
-                    <div class="flex items-center justify-between">
-                        <h2 class="text-sm font-black uppercase tracking-widest text-red-500">
-                            <i class="fas fa-user-shield mr-2"></i> Arrangør-panel
-                        </h2>
-                        <a href="{% url 'edit_round' round.id %}" class="opacity-40 hover:opacity-100 transition-opacity"><i class="fas fa-cog"></i></a>
+            <section class="card space-y-6 pt-4 border-t border-[var(--border-color)]">
+                <div class="flex items-baseline justify-between">
+                    <h2 class="text-base font-medium text-[var(--text-primary)]" style="font-family: var(--font-sans);">Arrangør</h2>
+                    <a href="{% url 'edit_round' round.id %}" class="text-[13px] text-[var(--accent-primary)] hover:underline">Rediger</a>
+                </div>
+                
+                <div class="space-y-4 text-sm">
+                    <div>
+                        <span class="text-[13px] text-[var(--text-secondary)]">Stemmer levert</span>
+                        <p class="text-lg font-semibold text-[var(--text-primary)]">{{ players_with_votes|length }} / {{ num_submitted_songs }}</p>
                     </div>
-                    
-                    <div class="space-y-6">
-                        <div class="grid grid-cols-1 gap-4">
-                            <div class="space-y-2">
-                                <p class="text-[9px] uppercase font-bold opacity-40 ml-1">Fremdrift</p>
-                                <div class="p-4 bg-white/50 dark:bg-black/20 rounded-2xl flex justify-between items-end">
-                                    <div>
-                                        <p class="text-2xl font-black text-red-500">{{ players_with_votes|length }} / {{ num_submitted_songs }}</p>
-                                        <p class="text-[9px] uppercase font-bold opacity-30 tracking-widest">Stemmer levert</p>
-                                    </div>
-                                    <div class="w-12 h-12 bg-red-500/10 rounded-xl flex items-center justify-center text-red-400">
-                                        <i class="fas fa-ballot-check text-xl"></i>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
 
-                        <!-- Voting Status Lists -->
-                        <div class="space-y-4 pt-4 border-t border-red-100 dark:border-red-900/40">
-                             {% if now < round.start_date %}
-                                <div class="space-y-3">
-                                    <h3 class="text-[10px] font-black uppercase tracking-widest text-red-400 ml-1">Levert bidrag:</h3>
-                                    <p class="text-xs font-medium bg-white/30 dark:bg-black/20 p-3 rounded-xl border border-red-500/5">
-                                        {% if players_with_song %}{{ players_with_song|join:", " }}{% else %}Ingen enno!{% endif %}
-                                    </p>
-                                </div>
-                             {% else %}
-                                <div class="space-y-3">
-                                    <h3 class="text-[10px] font-black uppercase tracking-widest text-red-400 ml-1">Manglar stemmer frå:</h3>
-                                    <p class="text-xs font-medium bg-white/30 dark:bg-black/20 p-3 rounded-xl border border-red-500/5">
-                                        {% if players_without_votes %}{{ players_without_votes|join:", " }}{% else %}Alle har stemt! 🎉{% endif %}
-                                    </p>
-                                </div>
-                             {% endif %}
-                        </div>
-
-                        <!-- Organizer Actions -->
-                        <div class="pt-6 space-y-4 border-t border-red-100 dark:border-red-900/40">
-                            <div class="flex flex-wrap gap-2">
-                                <button id="exportExcelButton" class="btn !bg-green-500/10 !text-green-500 !border-green-500/20 !rounded-xl !px-4 !py-2 !text-[9px] font-bold uppercase tracking-widest">
-                                    <i class="fas fa-file-excel mr-1"></i> Excel
-                                </button>
-                                <a href="{% url 'export_to_word' round_id=round.id %}" class="btn !bg-blue-500/10 !text-blue-500 !border-blue-500/20 !rounded-xl !px-4 !py-2 !text-[9px] font-bold uppercase tracking-widest">
-                                    <i class="fas fa-file-word mr-1"></i> Word
-                                </a>
-                                <button id="copy-urls-button" class="btn !bg-indigo-500/10 !text-indigo-400 !border-indigo-500/20 !rounded-xl !px-4 !py-2 !text-[9px] font-bold uppercase tracking-widest">
-                                    <i class="fas fa-copy mr-1"></i> Spotify URLs
-                                </button>
-                            </div>
-
-                            <form method="post" action="{% url 'update_playlist_url' pk=round.pk %}" class="space-y-3 block mt-6">
-                                {% csrf_token %}
-                                <label class="text-[9px] uppercase font-bold opacity-40 ml-1">Spotify Liste URL</label>
-                                <div class="flex gap-2">
-                                    <input type="text" name="playlist_url" value="{{ round.playlist_url }}" 
-                                           class="flex-grow bg-white/50 dark:bg-slate-900/50 border border-red-500/5 rounded-xl px-4 py-2 text-xs focus:border-red-500 outline-none" placeholder="https://open..." />
-                                    <button type="submit" class="btn !bg-red-500 !text-white !rounded-xl !px-4 !py-2 !text-[9px] font-bold uppercase tracking-widest shadow-lg shadow-red-500/20">
-                                        {% if round.playlist_released %}Oppdater{% else %}Publiser{% endif %}
-                                    </button>
-                                </div>
-                            </form>
-
-                            <form method="post" action="" onsubmit="return confirm('Er runden ferdig? Alle vil sjå resultata.');" class="pt-6">
-                                {% csrf_token %}
-                                <button type="submit" name="finish_round" class="w-full btn !bg-red-500 !text-white !rounded-xl !py-4 text-xs font-black uppercase tracking-widest shadow-xl shadow-red-500/30">
-                                    <i class="fas fa-flag-checkered mr-2 animate-bounce"></i> Avslutt Runden
-                                </button>
-                            </form>
-                        </div>
+                    <div class="pt-3 border-t border-[var(--border-color)] space-y-1">
+                        {% if now < round.start_date %}
+                            <h3 class="text-[13px] font-medium text-[var(--text-secondary)]">Levert bidrag</h3>
+                            <p class="text-sm text-[var(--text-primary)]">
+                                {% if players_with_song %}{{ players_with_song|join:", " }}{% else %}Ingen enno.{% endif %}
+                            </p>
+                        {% else %}
+                            <h3 class="text-[13px] font-medium text-[var(--text-secondary)]">Manglar stemmer frå</h3>
+                            <p class="text-sm text-[var(--text-primary)]">
+                                {% if players_without_votes %}{{ players_without_votes|join:", " }}{% else %}Alle har stemt.{% endif %}
+                            </p>
+                        {% endif %}
                     </div>
-                </section>
+
+                    <div class="pt-3 border-t border-[var(--border-color)] flex flex-wrap gap-4 text-[13px]">
+                        <button id="exportExcelButton" class="text-[var(--accent-primary)] hover:underline font-medium">Excel</button>
+                        <a href="{% url 'export_to_word' round_id=round.id %}" class="text-[var(--accent-primary)] hover:underline font-medium">Word</a>
+                        <button id="copy-urls-button" class="text-[var(--accent-primary)] hover:underline font-medium">Kopier Spotify-lenkjer</button>
+                    </div>
+
+                    <form method="post" action="{% url 'update_playlist_url' pk=round.pk %}" class="pt-3 border-t border-[var(--border-color)] space-y-2">
+                        {% csrf_token %}
+                        <label class="block text-[13px] text-[var(--text-secondary)]">Spotify-speleliste</label>
+                        <div class="flex flex-col sm:flex-row gap-2">
+                            <input type="text" name="playlist_url" value="{{ round.playlist_url }}" 
+                                   class="flex-grow border border-[var(--border-color)] px-3 py-2 text-sm outline-none focus:border-[var(--accent-primary)]" style="background: var(--bg-app); color: var(--text-primary); border-radius: 3px;" placeholder="https://open..." />
+                            <button type="submit" class="px-4 py-2 text-sm font-medium border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-[var(--text-primary)]" style="border-radius: 3px;">
+                                {% if round.playlist_released %}Oppdater{% else %}Publiser{% endif %}
+                            </button>
+                        </div>
+                    </form>
+
+                    <form method="post" action="" onsubmit="return confirm('Er runden ferdig? Alle vil sjå resultata.');" class="pt-3 border-t border-[var(--border-color)]">
+                        {% csrf_token %}
+                        <button type="submit" name="finish_round" class="w-full py-2.5 text-sm font-medium border border-[var(--border-color)] hover:border-[var(--accent-primary)] text-[var(--text-primary)]" style="border-radius: 3px;">
+                            Avslutt runden
+                        </button>
+                    </form>
+                </div>
+            </section>
             {% endif %}
 
         </div>
@@ -195,62 +137,43 @@
             
             <!-- Song Submission Phase -->
             {% if round.start_date >= now and not round.round_finished %}
-            <div class="space-y-6">
+            <div class="space-y-8">
                 
-                <!-- PREVIEW of currently submitted song -->
                 {% if player_song %}
-                <section class="card !rounded-[2.5rem] border-2 border-indigo-500/20 bg-indigo-50/30 dark:bg-slate-900/40 space-y-6 animate-in fade-in slide-in-from-top-4 duration-500">
-                    <div class="flex items-center justify-between px-2">
-                        <div class="space-y-1">
-                            <h3 class="text-xs font-black uppercase tracking-widest text-indigo-500 italic">Ditt registrerte bidrag</h3>
-                            <p class="text-[11px] font-bold text-secondary">Dette er låta du deltar med akkurat no</p>
+                <section class="card space-y-4">
+                    <h2 class="text-base font-medium text-[var(--text-primary)]" style="font-family: var(--font-sans);">Ditt registrerte bidrag</h2>
+                    <div class="flex flex-col md:flex-row gap-6 items-start md:items-center pt-2 border-t border-[var(--border-color)]">
+                        <div class="flex-grow space-y-1">
+                            <p class="text-lg font-medium text-[var(--text-primary)]">{{ player_song.artist }}</p>
+                            <p class="text-sm text-[var(--text-secondary)]">{{ player_song.title }}</p>
                         </div>
-                        <div class="w-10 h-10 bg-indigo-500 text-white rounded-xl flex items-center justify-center shadow-lg shadow-indigo-500/20">
-                            <i class="fas fa-check"></i>
-                        </div>
-                    </div>
-                    
-                    <div class="bg-white dark:bg-slate-800 rounded-3xl p-6 shadow-sm border border-indigo-500/5">
-                        <div class="flex flex-col md:flex-row gap-6 items-center">
-                            <div class="flex-grow space-y-1 text-center md:text-left">
-                                <p class="text-2xl font-black text-secondary leading-tight">{{ player_song.artist }}</p>
-                                <p class="text-base font-bold opacity-40 uppercase tracking-widest italic">{{ player_song.title }}</p>
-                            </div>
-                            <div class="w-full md:w-64">
-                                <iframe src="https://open.spotify.com/embed?uri={{ player_song.spotify_url }}" width="100%" height="80" frameborder="0" allowtransparency="true" allow="encrypted-media" class="rounded-2xl shadow-lg"></iframe>
-                            </div>
+                        <div class="w-full md:w-64">
+                            <iframe src="https://open.spotify.com/embed?uri={{ player_song.spotify_url }}" width="100%" height="80" frameborder="0" allowtransparency="true" allow="encrypted-media"></iframe>
                         </div>
                     </div>
                 </section>
                 {% endif %}
 
                 <!-- Submission/Update Form -->
-                <section class="card !rounded-[2.5rem] border-4 border-green-500/10 bg-green-500/[0.02] space-y-8">
-                    <div class="flex items-center justify-between">
-                        <div class="space-y-1">
-                            <h2 class="text-3xl font-black uppercase tracking-tighter text-green-500 italic">
-                                {% if player_song %}Endre bidrag?{% else %}Lever din låt!{% endif %}
-                            </h2>
-                            <p class="text-[10px] font-black uppercase tracking-widest opacity-30 italic">Fristen går ut {{ round.start_date|date:"d. F H:i" }}</p>
-                        </div>
-                        <div class="w-14 h-14 {% if player_song %}bg-indigo-500{% else %}bg-green-500{% endif %} text-white rounded-[1.5rem] flex items-center justify-center text-2xl shadow-xl shadow-green-500/20">
-                            <i class="fas {% if player_song %}fa-sync-alt{% else %}fa-upload{% endif %}"></i>
-                        </div>
+                <section class="card space-y-4">
+                    <div class="space-y-1">
+                        <h2 class="text-xl font-semibold text-[var(--text-primary)]">
+                            {% if player_song %}Endre bidrag{% else %}Lever låt{% endif %}
+                        </h2>
+                        <p class="text-[13px] text-[var(--text-secondary)]">Fristen går ut {{ round.start_date|date:"j. b \k\l. H.i" }}</p>
                     </div>
                     
-                    <form method="post" action="{% url 'submit_song' pk=round.pk %}" class="space-y-6">
+                    <form method="post" action="{% url 'submit_song' pk=round.pk %}" class="space-y-4">
                         {% csrf_token %}
-                        <div class="space-y-4">
-                            <div class="space-y-2">
-                                <label class="text-[10px] font-black uppercase tracking-widest opacity-40 ml-1">Spotify URL</label>
-                                <input type="text" name="spotify_url" value="{{ player_song.spotify_url|default:'' }}" 
-                                       required class="w-full bg-white dark:bg-slate-900/50 border-2 border-gray-100 dark:border-gray-800 rounded-2xl px-6 py-5 text-sm focus:border-green-500 outline-none transition-all shadow-inner font-medium" 
-                                       placeholder="https://open.spotify.com/track/...">
-                            </div>
+                        <div class="space-y-1.5">
+                            <label class="block text-sm font-medium text-[var(--text-primary)]">Spotify-lenkje</label>
+                            <input type="text" name="spotify_url" value="{{ player_song.spotify_url|default:'' }}" 
+                                   required class="w-full border border-[var(--border-color)] px-3.5 py-2.5 text-sm outline-none focus:border-[var(--accent-primary)]" style="background: var(--bg-app); color: var(--text-primary); border-radius: 3px;"
+                                   placeholder="https://open.spotify.com/track/...">
                         </div>
 
-                        <button type="submit" class="w-full btn !bg-green-500 !text-white !rounded-[1.5rem] !py-5 text-sm font-black uppercase tracking-widest shadow-2xl shadow-green-500/40 hover:-translate-y-1 active:scale-95 transition-all">
-                            {% if player_song %}Oppdater mitt bidrag{% else %}Send inn bidraget mitt!{% endif %}
+                        <button type="submit" class="btn btn-primary" style="border-radius: 3px;">
+                            {% if player_song %}Oppdater bidrag{% else %}Send inn bidrag{% endif %}
                         </button>
                     </form>
                 </section>
@@ -259,68 +182,53 @@
 
             {% if round.playlist_released %}
             <!-- Spotify Playlist -->
-            <section class="card !p-0 !rounded-[2.5rem] overflow-hidden shadow-2xl border-2 border-indigo-500/5">
-                <div class="p-8 border-b border-gray-100 dark:border-gray-800 flex items-center justify-between bg-white/50 dark:bg-slate-900/30">
-                    <div class="flex items-center space-x-4">
-                        <div class="w-12 h-12 bg-indigo-500/10 text-indigo-500 rounded-2xl flex items-center justify-center text-2xl">
-                            <i class="fab fa-spotify"></i>
-                        </div>
-                        <div>
-                            <h2 class="text-xl font-bold">Rundens Spilleliste</h2>
-                            <p class="text-[10px] text-secondary font-bold uppercase tracking-widest opacity-40">Lytt og vurder bidraga her</p>
-                        </div>
-                    </div>
-                    <a href="{{ round.playlist_url }}" target="_blank" class="btn !bg-indigo-500/10 !text-indigo-400 !rounded-full !px-5 !py-2 !text-[10px] font-bold border border-indigo-500/20 uppercase tracking-widest">Opne i Spotify</a>
+            <section class="card space-y-4">
+                <div class="flex items-baseline justify-between">
+                    <h2 class="text-xl font-semibold text-[var(--text-primary)]">Spelelista</h2>
+                    <a href="{{ round.playlist_url }}" target="_blank" class="text-sm font-medium text-[var(--accent-primary)] hover:underline">Opne i Spotify <i class="fas fa-arrow-right text-[13px] ml-1"></i></a>
                 </div>
-                <div class="p-6 md:p-8">
-                    <iframe src="https://open.spotify.com/embed?uri={{ round.playlist_url }}" 
-                            width="100%" height="480" frameborder="0" allowtransparency="true" allow="encrypted-media" class="rounded-[2rem] shadow-inner"></iframe>
-                </div>
+                <iframe src="https://open.spotify.com/embed?uri={{ round.playlist_url }}" width="100%" frameborder="0" allowtransparency="true" allow="encrypted-media" class="h-80 md:h-[480px]"></iframe>
             </section>
             {% endif %}
 
             <!-- Organizer Insight Table (Full Matrix) -->
             {% if is_organizer and not round.round_finished %}
-            <section class="card !rounded-[2.5rem] border-2 border-indigo-500/10 space-y-8 overflow-hidden !p-0">
-                <div class="p-8 border-b border-gray-100 dark:border-gray-800">
-                    <h2 class="text-base font-black uppercase tracking-tighter text-indigo-400 flex items-center">
-                        <i class="fas fa-poll mr-2"></i> Fulle Resultat (Matrise)
-                    </h2>
-                    <p class="text-[9px] uppercase font-bold opacity-30 tracking-widest mt-1">Status i sanntid for poengutdeling</p>
+            <section class="card space-y-4">
+                <div>
+                    <h2 class="text-xl font-semibold text-[var(--text-primary)]">Førebels resultat</h2>
+                    <p class="text-[13px] text-[var(--text-secondary)]">Status for poengutdeling</p>
                 </div>
-                <div class="p-4 md:p-8 pt-0 overflow-x-auto">
+                <div class="overflow-x-auto">
                     <table class="w-full border-collapse">
                         <thead>
-                            <tr class="text-[9px] uppercase font-black tracking-widest opacity-30 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-slate-900/30">
-                                <th class="text-left py-4 px-3 rounded-tl-2xl">Bidrag</th>
+                            <tr class="text-[13px] font-medium text-[var(--text-secondary)] border-b border-[var(--border-color)]">
+                                <th class="text-left py-3 pr-3">Bidrag</th>
                                 {% for p in players %}
-                                    <th class="text-center py-4 px-2">{{ p.nickname }}</th>
+                                    <th class="text-center py-3 px-2">{{ p.nickname }}</th>
                                 {% endfor %}
-                                <th class="text-right py-4 px-3 rounded-tr-2xl">SUM</th>
+                                <th class="text-right py-3 pl-3">Sum</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-50 dark:divide-gray-800/50">
+                        <tbody class="divide-y divide-[var(--border-color)]">
                             {% for song in all_submitted_songs %}
-                            <tr class="hover:bg-gray-50/50 dark:hover:bg-slate-900/30 transition-colors">
-                                <td class="py-4 px-3">
-                                    <div class="flex flex-col">
-                                        <span class="text-[11px] font-bold text-secondary leading-tight">{{ song.artist }} - {{ song.title }}</span>
-                                        <span class="text-[9px] opacity-40 uppercase font-black mt-1">{{ song.player.nickname }}</span>
-                                    </div>
+                            <tr>
+                                <td class="py-3 pr-3">
+                                    <p class="text-sm font-medium text-[var(--text-primary)]">{{ song.artist }} – {{ song.title }}</p>
+                                    <p class="text-[13px] text-[var(--text-secondary)]">{{ song.player.nickname }}</p>
                                 </td>
                                 {% for p in players %}
-                                <td class="py-4 px-2 text-center">
+                                <td class="py-3 px-2 text-center text-[13px]">
                                     {% with vote_value=votes_dict|get_item:song.id|get_item:p.id %}
                                         {% if vote_value %}
-                                            <span class="w-6 h-6 inline-flex items-center justify-center rounded bg-indigo-500/10 text-indigo-400 text-[10px] font-black border border-indigo-500/20">{{ vote_value }}</span>
+                                            <span class="font-medium text-[var(--text-primary)]">{{ vote_value }}</span>
                                         {% else %}
-                                            <span class="text-[10px] opacity-10">0</span>
+                                            <span class="text-[var(--text-secondary)] opacity-40">0</span>
                                         {% endif %}
                                     {% endwith %}
                                 </td>
                                 {% endfor %}
-                                <td class="py-4 px-3 text-right">
-                                    <span class="text-sm font-black text-secondary">{{ song.aggregated_score }}</span>
+                                <td class="py-3 pl-3 text-right">
+                                    <span class="text-sm font-semibold text-[var(--text-primary)]">{{ song.aggregated_score }}</span>
                                 </td>
                             </tr>
                             {% endfor %}
@@ -332,64 +240,60 @@
 
             <!-- Results Section (If finished) -->
             {% if round.round_finished %}
-            <section class="card !rounded-[2.5rem] border-2 border-indigo-500/10 space-y-8 overflow-hidden !p-0">
-                <div class="p-8 border-b border-gray-100 dark:border-gray-800 bg-indigo-500/5">
-                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                        <div class="space-y-1">
-                            <h2 class="text-2xl font-black uppercase tracking-tighter text-indigo-400">
-                                <i class="fas fa-trophy mr-2 text-yellow-500"></i> Oppsummering & Resultat
-                            </h2>
-                            <p class="text-[9px] uppercase font-bold opacity-30 tracking-widest mt-1">Den offisielle totallista for runden</p>
-                        </div>
-                        <div class="flex gap-2">
-                             <button id="exportExcelButtonResults" class="btn !bg-indigo-500/10 !text-indigo-400 !border-indigo-500/20 !rounded-xl !px-4 !py-2 !text-[9px] font-bold uppercase tracking-widest">Excel-ark</button>
-                             <a href="{% url 'export_to_word' round_id=round.id %}" class="btn !bg-indigo-500/10 !text-indigo-400 !border-indigo-500/20 !rounded-xl !px-4 !py-2 !text-[9px] font-bold uppercase tracking-widest">Word-eksport</a>
-                        </div>
+            <section class="card space-y-4">
+                <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-3">
+                    <div>
+                        <h2 class="text-xl font-semibold text-[var(--text-primary)]">Resultat</h2>
+                        <p class="text-[13px] text-[var(--text-secondary)]">Endeleg liste for runda</p>
+                    </div>
+                    <div class="flex gap-4 text-[13px]">
+                         <button id="exportExcelButtonResults" class="text-[var(--accent-primary)] hover:underline font-medium">Excel</button>
+                         <a href="{% url 'export_to_word' round_id=round.id %}" class="text-[var(--accent-primary)] hover:underline font-medium">Word</a>
                     </div>
                 </div>
                 
-                <div class="p-4 md:p-8 pt-0 overflow-x-auto">
+                <div class="overflow-x-auto">
                     <table class="w-full border-collapse">
                         <thead>
-                            <tr class="text-[9px] uppercase font-black tracking-widest opacity-30 border-b border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-slate-900/30">
-                                <th class="text-left py-4 px-3 rounded-tl-2xl">Levert av</th>
-                                <th class="text-left py-4 px-3">Song</th>
+                            <tr class="text-[13px] font-medium text-[var(--text-secondary)] border-b border-[var(--border-color)]">
+                                <th class="text-left py-3 pr-3">Levert av</th>
+                                <th class="text-left py-3 pr-3">Låt</th>
                                 {% for p in players %}
-                                    <th class="text-center py-4 px-2">{{ p.nickname }}</th>
+                                    <th class="text-center py-3 px-2">{{ p.nickname }}</th>
                                 {% endfor %}
-                                <th class="text-right py-4 px-3 rounded-tr-2xl">SUM</th>
+                                <th class="text-right py-3 pl-3">Sum</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-gray-50 dark:divide-gray-800/50">
+                        <tbody class="divide-y divide-[var(--border-color)]">
                             {% for song in all_submitted_songs %}
-                            <tr class="hover:bg-green-500/5 transition-colors">
-                                <td class="py-4 px-3 text-[11px] font-black uppercase tracking-tighter opacity-60">
+                            <tr>
+                                <td class="py-3 pr-3 text-sm text-[var(--text-secondary)]">
                                     {{ song.player.nickname }}
                                 </td>
-                                <td class="py-4 px-3">
+                                <td class="py-3 pr-3">
                                     <div class="flex items-center gap-3">
-                                        <a href="{{ song.spotify_url }}" target="_blank" class="text-green-500 text-lg hover:scale-110 transition-transform">
+                                        <a href="{{ song.spotify_url }}" target="_blank" class="text-[var(--text-secondary)] hover:text-[var(--accent-primary)]" aria-label="Opne i Spotify">
                                             <i class="fab fa-spotify"></i>
                                         </a>
-                                        <div class="flex flex-col">
-                                            <span class="text-[11px] font-bold text-secondary leading-tight">{{ song.artist }}</span>
-                                            <span class="text-[9px] opacity-40 uppercase font-black">{{ song.title }}</span>
+                                        <div>
+                                            <p class="text-sm font-medium text-[var(--text-primary)]">{{ song.artist }}</p>
+                                            <p class="text-[13px] text-[var(--text-secondary)]">{{ song.title }}</p>
                                         </div>
                                     </div>
                                 </td>
                                 {% for p in players %}
-                                <td class="py-4 px-2 text-center">
+                                <td class="py-3 px-2 text-center text-[13px]">
                                     {% with vote_value=votes_dict|get_item:song.id|get_item:p.id %}
                                         {% if vote_value %}
-                                            <span class="w-6 h-6 inline-flex items-center justify-center rounded bg-indigo-500/10 text-indigo-400 text-[10px] font-black border border-indigo-500/20">{{ vote_value }}</span>
+                                            <span class="font-medium text-[var(--text-primary)]">{{ vote_value }}</span>
                                         {% else %}
-                                            <span class="text-[10px] opacity-10">0</span>
+                                            <span class="text-[var(--text-secondary)] opacity-40">0</span>
                                         {% endif %}
                                     {% endwith %}
                                 </td>
                                 {% endfor %}
-                                <td class="py-4 px-3 text-right">
-                                    <span class="text-sm font-black text-secondary">{{ song.aggregated_score }}</span>
+                                <td class="py-3 pl-3 text-right">
+                                    <span class="text-sm font-semibold text-[var(--text-primary)]">{{ song.aggregated_score }}</span>
                                 </td>
                             </tr>
                             {% endfor %}
