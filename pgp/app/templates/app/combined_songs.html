@@ -169,6 +169,65 @@
         font-weight: 700;
         text-decoration: underline;
     }
+    @media (max-width: 768px) {
+        #songsTable thead {
+            display: none;
+        }
+        #songsTable,
+        #songsTable tbody {
+            display: block;
+            width: 100%;
+        }
+        #songsTable tbody tr {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: baseline;
+            gap: 0.15rem 0.5rem;
+            padding: 0.875rem 2.25rem 0.875rem 0;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+        #songsTable tbody td {
+            display: block;
+            padding: 0;
+            border: none;
+        }
+        #songsTable tbody td:nth-child(2) {
+            order: 1;
+            flex-basis: 100%;
+            font-weight: 600;
+        }
+        #songsTable tbody td:nth-child(3) {
+            order: 2;
+            flex-basis: 100%;
+        }
+        #songsTable tbody td:nth-child(5) {
+            order: 3;
+            font-size: 0.8125rem;
+            margin-top: 0.2rem;
+        }
+        #songsTable tbody td:nth-child(1) {
+            order: 4;
+            font-size: 0.8125rem;
+            margin-top: 0.2rem;
+        }
+        #songsTable tbody td:nth-child(4) {
+            order: 5;
+            font-size: 0.8125rem;
+            margin-top: 0.2rem;
+        }
+        #songsTable tbody td:nth-child(1)::before,
+        #songsTable tbody td:nth-child(4)::before {
+            content: "·";
+            margin-right: 0.5rem;
+            color: var(--text-secondary);
+        }
+        #songsTable tbody td:nth-child(6) {
+            position: absolute;
+            top: 0.875rem;
+            right: 0;
+        }
+    }
     @media (max-width: 640px) {
         .totallista-controls {
             flex-direction: column;
