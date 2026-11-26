@@ -652,17 +652,18 @@ def combined_song_data_view(request):
         # Convert to dictionaries for caching (these CAN be pickled)
         combined_songs_dicts = [
             {
-                'dato': song.dato,
-                'artist': song.artist,
-                'tittel': song.tittel,
-                'levert_av': song.levert_av,
-                'tema': song.tema,
-                'spotify': song.spotify,
+                'dato': song.dato or '',
+                'artist': song.artist or '',
+                'tittel': song.tittel or '',
+                'levert_av': song.levert_av or '',
+                'tema': song.tema or '',
+                'spotify': song.spotify or '',
             }
             for song in combined_songs_objects
         ]
-        
-        cache.set(cache_key, combined_songs_dicts, 300)  # Cache for 5 minutes
+        combined_songs_dicts.sort(key=lambda x: x['dato'], reverse=True)
+
+        cache.set(cache_key, combined_songs_dicts, 86400)  # Cache for 24 hours (invalidated by signals)
         
     total_records = len(combined_songs_dicts)
 
@@ -670,26 +671,29 @@ def combined_song_data_view(request):
     if search_value and len(search_value) < 3:
         search_value = ''
 
-    # Filter dictionaries instead of objects
+    # Filter dictionaries instead of objects (match at word boundaries)
     if search_value:
-        search_lower = search_value.lower()
-        
-        filtered_songs = []
-        for song_dict in combined_songs_dicts:
-            if (search_lower in song_dict['artist'].lower() or
-                search_lower in song_dict['tittel'].lower() or
-                search_lower in song_dict['levert_av'].lower() or
-                search_lower in song_dict['tema'].lower()):
-                filtered_songs.append(song_dict)
-        
-        combined_songs_dicts = filtered_songs
+        pattern = re.compile(r'(?<!\w)' + re.escape(search_value), re.IGNORECASE)
+
+        combined_songs_dicts = [
+            song_dict for song_dict in combined_songs_dicts
+            if any(
+                pattern.search(song_dict[field] or '')
+                for field in ('artist', 'tittel', 'levert_av', 'tema')
+            )
+        ]
     
     total_filtered = len(combined_songs_dicts)
 
-    # Sort dictionaries
+    # Sort dictionaries without mutating the cached list; skip default pre-sorted order
     if order_column in ['dato', 'artist', 'tittel', 'levert_av', 'tema']:
-        reverse_sort = (order_dir == 'desc')
-        combined_songs_dicts.sort(key=lambda x: x[order_column], reverse=reverse_sort)
+        if not (order_column == 'dato' and order_dir == 'desc'):
+            reverse_sort = (order_dir == 'desc')
+            combined_songs_dicts = sorted(
+                combined_songs_dicts,
+                key=lambda x: (x[order_column] or '').lower(),
+                reverse=reverse_sort,
+            )
 
     # Slice for pagination
     start_idx = (page - 1) * page_size

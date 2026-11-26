@@ -62,6 +62,7 @@
         var table = $('#songsTable').DataTable({
             processing: true,
             serverSide: true,
+            searchDelay: 300,
             ajax: {
                 url: "{% url 'combined_song_data_view' %}",
                 type: "GET",

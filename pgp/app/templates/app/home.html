@@ -357,7 +357,7 @@
         const ctx = document.getElementById('trendChart');
         if (!ctx) return;
         
-        const chartData = JSON.parse('{{ chart_data|safe }}');
+        const chartData = JSON.parse('{{ chart_data|escapejs }}');
         const labels = chartData.labels;
         const data = chartData.data;
 
@@ -429,7 +429,7 @@
         const ctxForm = document.getElementById('formChart');
         if (!ctxForm) return;
 
-        const formChartData = JSON.parse('{{ form_chart_json|safe }}');
+        const formChartData = JSON.parse('{{ form_chart_json|escapejs }}');
         const isDark = document.documentElement.classList.contains('dark');
         const textColor = isDark ? 'rgba(255,255,255,0.5)' : 'rgba(0,0,0,0.5)';
         const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';

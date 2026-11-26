@@ -16,36 +16,56 @@ def get_combined_song_data():
     
     combined_songs = []
 
-    # Fetch all Song instances and add them to combined_songs
-    for song in Song.objects.all():
-        if song.round and song.round.round_finished:  # Ensure the round exists and is finished
-            release_time = song.round.release_time
-            if release_time:  # Ensure it's not None
-                if isinstance(release_time, timezone.datetime):  # Check if release_time is a datetime object
-                    release_time = release_time.strftime('%Y-%m-%d')  # Format to DD-MM-YYYY
-                # Add the song only if the round is finished
-                combined_songs.append(CombinedSong(
-                    dato=release_time,
-                    artist=song.artist,
-                    tittel=song.title,
-                    levert_av=song.player.nickname,
-                    tema=song.round.name,  # This is safe since we know round is not None
-                    spotify=song.spotify_url
-                ))
+    # Fetch finished round songs in a single query without instantiating model objects
+    song_rows = (
+        Song.objects.filter(
+            round__round_finished=True,
+            round__release_time__isnull=False,
+        )
+        .values(
+            'round__release_time',
+            'artist',
+            'title',
+            'player__nickname',
+            'round__name',
+            'spotify_url',
+        )
+    )
+    for row in song_rows:
+        release_time = row['round__release_time']
+        if isinstance(release_time, timezone.datetime):
+            release_time = release_time.strftime('%Y-%m-%d')
+        combined_songs.append(CombinedSong(
+            dato=release_time,
+            artist=row['artist'],
+            tittel=row['title'],
+            levert_av=row['player__nickname'],
+            tema=row['round__name'],
+            spotify=row['spotify_url'],
+        ))
 
-    # Fetch all LegacySong instances and add them to combined_songs
-    for legacy_song in LegacySong.objects.all():
-        date_added = legacy_song.date_added
-        if date_added:  # Ensure it's not None
-             # Format to DD-MM-YYYY
-            combined_songs.append(CombinedSong(
-                dato=date_added,
-                artist=legacy_song.artist,
-                tittel=legacy_song.song,
-                levert_av=legacy_song.pgp_levert_av,
-                tema=legacy_song.pgp_tema,
-                spotify=legacy_song.spotify_url
-            ))
+    # Fetch all LegacySong rows in a single query
+    legacy_rows = (
+        LegacySong.objects.exclude(date_added__isnull=True)
+        .exclude(date_added='')
+        .values(
+            'date_added',
+            'artist',
+            'song',
+            'pgp_levert_av',
+            'pgp_tema',
+            'spotify_url',
+        )
+    )
+    for row in legacy_rows:
+        combined_songs.append(CombinedSong(
+            dato=row['date_added'],
+            artist=row['artist'],
+            tittel=row['song'],
+            levert_av=row['pgp_levert_av'],
+            tema=row['pgp_tema'],
+            spotify=row['spotify_url'],
+        ))
 
     return combined_songs
 
