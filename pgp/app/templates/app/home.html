@@ -107,13 +107,18 @@
                         </div>
                         {% if logged_in_player_stats.top_voters %}
                         <ul id="list-top-voters" class="divide-y divide-[var(--border-color)] border-t border-[var(--border-color)]">
-                            {% for voter in logged_in_player_stats.top_voters|slice:":5" %}
-                            <li class="flex items-center justify-between py-2.5 text-sm" data-label="@{{ voter.player__nickname }}" data-value="{{ voter.total_points }}p">
+                            {% for voter in logged_in_player_stats.top_voters %}
+                            <li class="flex items-center justify-between py-2.5 text-sm {% if forloop.counter > 5 %}hidden{% endif %}" {% if forloop.counter > 5 %}data-extra="true"{% endif %} data-label="@{{ voter.player__nickname }}" data-value="{{ voter.total_points }}p">
                                 <span class="text-[var(--text-primary)]">@{{ voter.player__nickname }}</span>
                                 <span class="font-medium text-[var(--text-secondary)]">{{ voter.total_points }}p</span>
                             </li>
                             {% endfor %}
                         </ul>
+                        {% if logged_in_player_stats.top_voters|length > 5 %}
+                        <button type="button" onclick="toggleExpandList('list-top-voters', this, {{ logged_in_player_stats.top_voters|length }})" class="text-[13px] font-medium text-[var(--accent-primary)] hover:underline cursor-pointer">
+                            Vis alle ({{ logged_in_player_stats.top_voters|length }})
+                        </button>
+                        {% endif %}
                         {% else %}
                         <p class="text-sm text-[var(--text-secondary)]">Ingen stemmer motteke enno.</p>
                         {% endif %}
@@ -129,13 +134,18 @@
                         </div>
                         {% if logged_in_player_stats.top_given_votes %}
                         <ul id="list-top-given" class="divide-y divide-[var(--border-color)] border-t border-[var(--border-color)]">
-                            {% for recipient in logged_in_player_stats.top_given_votes|slice:":5" %}
-                            <li class="flex items-center justify-between py-2.5 text-sm" data-label="@{{ recipient.song__player__nickname }}" data-value="{{ recipient.total_points }}p">
+                            {% for recipient in logged_in_player_stats.top_given_votes %}
+                            <li class="flex items-center justify-between py-2.5 text-sm {% if forloop.counter > 5 %}hidden{% endif %}" {% if forloop.counter > 5 %}data-extra="true"{% endif %} data-label="@{{ recipient.song__player__nickname }}" data-value="{{ recipient.total_points }}p">
                                 <span class="text-[var(--text-primary)]">@{{ recipient.song__player__nickname }}</span>
                                 <span class="font-medium text-[var(--text-secondary)]">{{ recipient.total_points }}p</span>
                             </li>
                             {% endfor %}
                         </ul>
+                        {% if logged_in_player_stats.top_given_votes|length > 5 %}
+                        <button type="button" onclick="toggleExpandList('list-top-given', this, {{ logged_in_player_stats.top_given_votes|length }})" class="text-[13px] font-medium text-[var(--accent-primary)] hover:underline cursor-pointer">
+                            Vis alle ({{ logged_in_player_stats.top_given_votes|length }})
+                        </button>
+                        {% endif %}
                         {% else %}
                         <p class="text-sm text-[var(--text-secondary)]">Du har ikkje stemt på nokon enno.</p>
                         {% endif %}
@@ -151,8 +161,8 @@
                         </div>
                         {% if logged_in_player_stats.top_score_12_songs %}
                         <div id="list-top-12" class="grid grid-cols-1 md:grid-cols-2 gap-x-8 border-t border-[var(--border-color)]">
-                            {% for song in logged_in_player_stats.top_score_12_songs|slice:":6" %}
-                            <a href="{{ song.song__spotify_url }}" target="_blank" class="flex items-center justify-between py-2.5 border-b border-[var(--border-color)] group" data-artist="{{ song.song__artist }}" data-title="{{ song.song__title }}">
+                            {% for song in logged_in_player_stats.top_score_12_songs %}
+                            <a href="{{ song.song__spotify_url }}" target="_blank" class="flex items-center justify-between py-2.5 border-b border-[var(--border-color)] group {% if forloop.counter > 6 %}hidden{% endif %}" {% if forloop.counter > 6 %}data-extra="true"{% endif %} data-artist="{{ song.song__artist }}" data-title="{{ song.song__title }}">
                                 <div class="min-w-0 pr-3">
                                     <p class="text-sm font-medium text-[var(--text-primary)] truncate group-hover:text-[var(--accent-primary)]">{{ song.song__artist }}</p>
                                     <p class="text-[13px] text-[var(--text-secondary)] truncate">{{ song.song__title }}</p>
@@ -161,6 +171,11 @@
                             </a>
                             {% endfor %}
                         </div>
+                        {% if logged_in_player_stats.top_score_12_songs|length > 6 %}
+                        <button type="button" onclick="toggleExpandList('list-top-12', this, {{ logged_in_player_stats.top_score_12_songs|length }})" class="text-[13px] font-medium text-[var(--accent-primary)] hover:underline cursor-pointer">
+                            Vis alle ({{ logged_in_player_stats.top_score_12_songs|length }})
+                        </button>
+                        {% endif %}
                         {% else %}
                         <p class="text-sm text-[var(--text-secondary)]">Ingen 12-poengarar registrert enno.</p>
                         {% endif %}
@@ -345,10 +360,12 @@
         const labels = chartData.labels;
         const data = chartData.data;
 
-        // Visual optimization for dark mode
-        const isDark = document.documentElement.classList.contains('dark');
-        const textColor = isDark ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)';
-        const gridColor = isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)';
+        const styles = getComputedStyle(document.documentElement);
+        const accentColor = styles.getPropertyValue('--accent-primary').trim() || '#A8532E';
+        const textColor = styles.getPropertyValue('--text-secondary').trim() || '#6E625A';
+        const gridColor = styles.getPropertyValue('--border-color').trim() || 'rgba(128,128,128,0.15)';
+        const pointBg = styles.getPropertyValue('--bg-card').trim() || '#FAF7F2';
+        const startIndex = Math.max(0, labels.length - 10);
 
         window.trendChart = new Chart(ctx, {
             type: 'line',
@@ -357,16 +374,16 @@
                 datasets: [{
                     label: 'Plassering',
                     data: data,
-                    borderColor: '#10b981',
-                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
-                    borderWidth: 4,
-                    pointBackgroundColor: '#10b981',
-                    pointBorderColor: isDark ? '#0f172a' : '#ffffff',
-                    pointBorderWidth: 3,
-                    pointRadius: 5,
-                    pointHoverRadius: 8,
-                    tension: 0.4,
-                    fill: true
+                    borderColor: accentColor,
+                    backgroundColor: 'transparent',
+                    borderWidth: 2.5,
+                    pointBackgroundColor: accentColor,
+                    pointBorderColor: pointBg,
+                    pointBorderWidth: 2,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    tension: 0.25,
+                    fill: false
                 }]
             },
             options: {
@@ -377,14 +394,16 @@
                         reverse: true,
                         ticks: {
                             color: textColor,
-                            font: { weight: 'bold', size: 10 },
+                            font: { size: 11 },
                             stepSize: 1,
                             callback: (value) => value + '.'
                         },
                         grid: { color: gridColor }
                     },
                     x: {
-                        ticks: { color: textColor, font: { weight: 'bold', size: 9 }, maxRotation: 45 },
+                        min: startIndex,
+                        max: Math.max(0, labels.length - 1),
+                        ticks: { color: textColor, font: { size: 11 }, maxRotation: 45 },
                         grid: { display: false }
                     }
                 },
@@ -399,7 +418,12 @@
         });
     });
 
-    function resetTrendChart() { if(window.trendChart) window.trendChart.resetZoom(); }
+    function resetTrendChart() {
+        if (window.trendChart) {
+            const len = window.trendChart.data.labels.length;
+            window.trendChart.zoomScale('x', { min: 0, max: Math.max(0, len - 1) }, 'default');
+        }
+    }
     function showLatestTrend() {
         if(window.trendChart) {
             const len = window.trendChart.data.labels.length;
@@ -488,6 +512,17 @@
             totalContent.classList.remove('hidden');
             if (totalBtn) totalBtn.className = activeClasses;
             if (formBtn) formBtn.className = inactiveClasses;
+        }
+    }
+
+    function toggleExpandList(listId, btn, totalCount) {
+        const container = document.getElementById(listId);
+        if (!container) return;
+        const extras = container.querySelectorAll('[data-extra="true"]');
+        const isExpanded = extras.length > 0 && !extras[0].classList.contains('hidden');
+        extras.forEach(el => el.classList.toggle('hidden', isExpanded));
+        if (btn) {
+            btn.textContent = isExpanded ? `Vis alle (${totalCount})` : 'Vis færre';
         }
     }
 
