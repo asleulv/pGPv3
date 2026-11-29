@@ -16,26 +16,34 @@
     <div class="divide-y divide-[var(--border-color)] border-b border-[var(--border-color)]">
         {% for round in rounds %}
         <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="space-y-1 min-w-0">
-                <div class="flex flex-wrap items-center gap-2 text-[13px] text-[var(--text-secondary)]">
-                    <span>
-                        {% if round.start_date > now %}
-                            Open for bidrag
-                        {% elif round.start_date <= now and round.end_date > now %}
-                            Open for røysting
-                        {% else %}
-                            Ferdig
-                        {% endif %}
-                    </span>
-                    <span>·</span>
-                    <span>Arrangør: <span class="text-[var(--text-primary)]">{% if round.organizer.player %}{{ round.organizer.player.nickname }}{% else %}{{ round.organizer.username }}{% endif %}</span></span>
+            <div class="flex items-start md:items-center gap-5 min-w-0">
+                <div class="w-20 sm:w-24 shrink-0 space-y-1.5" title="{{ round.participant_count }} av {{ total_players }} spelarar ({{ round.participation_pct }} %)">
+                    <div class="text-[13px] font-medium text-[var(--text-primary)]">{{ round.participation_pct }} %</div>
+                    <div class="w-full h-1.5 overflow-hidden" style="background: var(--bg-subtle); border-radius: 2px;">
+                        <div class="h-full" style="width: {{ round.participation_pct }}%; background: var(--accent-primary);"></div>
+                    </div>
                 </div>
-                <h2 class="text-lg font-medium text-[var(--text-primary)]" style="font-family: var(--font-sans);">
-                    <a href="{% url 'round_detail' pk=round.pk %}" class="hover:text-[var(--accent-primary)] transition-colors">{{ round.name }}</a>
-                </h2>
-                {% if round.description %}
-                <p class="text-sm text-[var(--text-secondary)] line-clamp-2 max-w-2xl">{{ round.description }}</p>
-                {% endif %}
+                <div class="space-y-1 min-w-0">
+                    <div class="flex flex-wrap items-center gap-2 text-[13px] text-[var(--text-secondary)]">
+                        <span>
+                            {% if round.start_date > now %}
+                                Open for bidrag
+                            {% elif round.start_date <= now and round.end_date > now %}
+                                Open for røysting
+                            {% else %}
+                                Ferdig
+                            {% endif %}
+                        </span>
+                        <span>·</span>
+                        <span>Arrangør: <span class="text-[var(--text-primary)]">{% if round.organizer.player %}{{ round.organizer.player.nickname }}{% else %}{{ round.organizer.username }}{% endif %}</span></span>
+                    </div>
+                    <h2 class="text-lg font-medium text-[var(--text-primary)]" style="font-family: var(--font-sans);">
+                        <a href="{% url 'round_detail' pk=round.pk %}" class="hover:text-[var(--accent-primary)] transition-colors">{{ round.name }}</a>
+                    </h2>
+                    {% if round.description %}
+                    <p class="text-sm text-[var(--text-secondary)] line-clamp-2 max-w-2xl">{{ round.description }}</p>
+                    {% endif %}
+                </div>
             </div>
 
             <div class="flex flex-col sm:flex-row sm:items-center gap-4 md:gap-8 text-[13px] text-[var(--text-secondary)] shrink-0">

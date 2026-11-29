@@ -16,6 +16,21 @@
         </button>
     </header>
 
+    <!-- Mobile Sort (shown when table header is hidden) -->
+    <div class="md:hidden">
+        <label for="mobileSortSelect" class="sr-only">Sortering</label>
+        <select id="mobileSortSelect" class="w-full border border-[var(--border-color)] px-3 py-2 text-sm outline-none focus:border-[var(--accent-primary)]" style="background: var(--bg-app); color: var(--text-primary); border-radius: 3px;">
+            <option value="0:desc">Sorter: Dato (nyaste først)</option>
+            <option value="0:asc">Sorter: Dato (eldste først)</option>
+            <option value="1:asc">Sorter: Artist (A–Å)</option>
+            <option value="1:desc">Sorter: Artist (Å–A)</option>
+            <option value="2:asc">Sorter: Tittel (A–Å)</option>
+            <option value="2:desc">Sorter: Tittel (Å–A)</option>
+            <option value="3:asc">Sorter: Levert av (A–Å)</option>
+            <option value="4:asc">Sorter: Tema (A–Å)</option>
+        </select>
+    </div>
+
     <!-- Table -->
     <section class="overflow-x-auto">
         <table id="songsTable" class="w-full text-left border-collapse">
@@ -108,6 +123,15 @@
 
         $('#resetButton').on('click', function() {
             table.search('').draw();
+        });
+
+        $('#mobileSortSelect').on('change', function() {
+            const parts = $(this).val().split(':');
+            const colIdx = parseInt(parts[0], 10);
+            const dir = parts[1];
+            if (!isNaN(colIdx) && (dir === 'asc' || dir === 'desc')) {
+                table.order([colIdx, dir]).draw();
+            }
         });
     });
 </script>

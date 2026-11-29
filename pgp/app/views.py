@@ -12,7 +12,7 @@ from .spotify_views import get_spotify_client
 from .spotify_utils import resolve_spotify_url, validate_spotify_url
 from urllib.parse import urlparse
 from docx.shared import Pt
-from django.db.models import Sum, Value
+from django.db.models import Count, Sum, Value
 from django.db.models.functions import Coalesce
 import re
 from django.contrib.auth import logout
@@ -145,8 +145,19 @@ def user_profile(request):
 
 @login_required
 def round_list(request):
-    rounds = Round.objects.all().order_by('-start_date')
-    return render(request, 'app/round_list.html', {'rounds': rounds, 'now': timezone.now()})
+    total_players = Player.objects.count()
+    rounds = list(
+        Round.objects.select_related('organizer__player')
+        .annotate(participant_count=Count('song__player', distinct=True))
+        .order_by('-start_date')
+    )
+    for r in rounds:
+        r.participation_pct = round(min(100, (r.participant_count / total_players) * 100)) if total_players > 0 else 0
+    return render(request, 'app/round_list.html', {
+        'rounds': rounds,
+        'total_players': total_players,
+        'now': timezone.now(),
+    })
 
 @login_required
 def create_round(request):

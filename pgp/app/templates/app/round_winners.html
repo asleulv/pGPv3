@@ -13,27 +13,19 @@
     <div class="divide-y divide-[var(--border-color)] border-b border-[var(--border-color)]">
         {% for winner in winners %}
         <div class="py-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="flex items-start md:items-center gap-5 min-w-0">
-                <div class="w-20 sm:w-24 shrink-0 space-y-1.5" title="{{ winner.participant_count }} av {{ winner.total_players }} spelarar ({{ winner.participation_pct }} %)">
-                    <div class="text-[13px] font-medium text-[var(--text-primary)]">{{ winner.participation_pct }} %</div>
-                    <div class="w-full h-1.5 overflow-hidden" style="background: var(--bg-subtle); border-radius: 2px;">
-                        <div class="h-full" style="width: {{ winner.participation_pct }}%; background: var(--accent-primary);"></div>
-                    </div>
-                </div>
-                <div class="space-y-1 min-w-0">
-                    <p class="text-[13px] text-[var(--text-secondary)]">
-                        {% if winner.date_display %}{{ winner.date_display }}{% endif %}{% if winner.date_display and winner.organizer %} · {% endif %}{% if winner.organizer %}Arrangør: {{ winner.organizer }}{% endif %}
-                    </p>
-                    <h2 class="text-lg font-medium text-[var(--text-primary)]" style="font-family: var(--font-sans);">
-                        {{ winner.round_name }}
-                    </h2>
-                    <p class="text-sm text-[var(--text-primary)]">
-                        Vinnar: <span class="font-medium">{{ winner.winning_player_nickname }}</span> — {{ winner.artist }} – {{ winner.song_title }}
-                    </p>
-                </div>
+            <div class="space-y-1 min-w-0">
+                <p class="text-[13px] text-[var(--text-secondary)]">
+                    {% if winner.date_display %}{{ winner.date_display }}{% endif %}{% if winner.date_display and winner.organizer %} · {% endif %}{% if winner.organizer %}Arrangør: {{ winner.organizer }}{% endif %}
+                </p>
+                <h2 class="text-lg font-medium text-[var(--text-primary)]" style="font-family: var(--font-sans);">
+                    {{ winner.round_name }}
+                </h2>
+                <p class="text-sm text-[var(--text-primary)]">
+                    Vinnar: <span class="font-medium">{{ winner.winning_player_nickname }}</span> — {{ winner.artist }} – {{ winner.song_title }}
+                </p>
             </div>
             {% if winner.spotify_url %}
-            <div class="shrink-0 pl-24 md:pl-0">
+            <div class="shrink-0">
                 <a href="{{ winner.spotify_url }}" target="_blank" class="text-sm font-medium text-[var(--accent-primary)] hover:underline">
                     Opne i Spotify <i class="fas fa-arrow-right text-[13px] ml-1"></i>
                 </a>
