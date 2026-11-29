@@ -161,3 +161,27 @@ class HomeHeroStatusTest(TestCase):
         response = self.client.get(reverse('home'))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Hugs frist for å levere låt til Haustrunde:')
+
+
+class RoundWinnersParticipationTest(TestCase):
+    def setUp(self):
+        self.u1 = User.objects.create_user(username='w1', password='pw')
+        self.u2 = User.objects.create_user(username='w2', password='pw')
+        self.p1 = Player.objects.get(user=self.u1)
+        self.p2 = Player.objects.get(user=self.u2)
+        self.r = Round.objects.create(
+            name='Vinnarrunde', description='Test',
+            start_date=timezone.now() - timezone.timedelta(days=5),
+            end_date=timezone.now() - timezone.timedelta(days=1),
+            organizer=self.u1, round_finished=True,
+        )
+        s1 = Song.objects.create(round=self.r, player=self.p1, title='T1', artist='A1', spotify_url='http://sp/1', total_score=12)
+        Song.objects.create(round=self.r, player=self.p2, title='T2', artist='A2', spotify_url='http://sp/2', total_score=0)
+        Vote.objects.create(player=self.p1, song=Song.objects.get(player=self.p2), score=12)
+        Vote.objects.create(player=self.p2, song=s1, score=12)
+        self.client.login(username='w1', password='pw')
+
+    def test_winners_page_shows_participation_percentage(self):
+        response = self.client.get(reverse('round_winners'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, '100 %')

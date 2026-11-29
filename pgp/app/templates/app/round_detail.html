@@ -41,8 +41,13 @@
     <!-- Main Grid -->
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-10 items-start">
         
+        {% if player_votes or is_organizer and not round.round_finished %}
         <!-- Left: Status & Actions -->
         <div class="lg:col-span-1 space-y-8">
+        {% elif player_song and round.playlist_released and round.end_date > now and not round.round_finished %}
+        <!-- Left: Status & Actions -->
+        <div class="lg:col-span-1 space-y-8">
+        {% endif %}
             
             <!-- Voting Display for User -->
             {% if player_votes %}
@@ -130,10 +135,18 @@
             </section>
             {% endif %}
 
+        {% if player_votes or is_organizer and not round.round_finished %}
         </div>
-
         <!-- Right: Content & Tables -->
         <div class="lg:col-span-2 space-y-10">
+        {% elif player_song and round.playlist_released and round.end_date > now and not round.round_finished %}
+        </div>
+        <!-- Right: Content & Tables -->
+        <div class="lg:col-span-2 space-y-10">
+        {% else %}
+        <!-- Main Content (Full width when no sidebar) -->
+        <div class="lg:col-span-3 space-y-10">
+        {% endif %}
             
             <!-- Song Submission Phase -->
             {% if round.start_date >= now and not round.round_finished %}

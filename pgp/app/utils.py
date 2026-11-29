@@ -77,14 +77,26 @@ def get_round_winners():
         'artist',               
         'song_title',           
         'spotify_url',          
-        'winning_player_nickname'  
+        'winning_player_nickname',
+        'participant_count',
+        'total_players',
+        'participation_pct',
     ])
 
     winners = []
+    total_players = Player.objects.count()
+
+    # Precompute participant counts per legacy round in a single query
+    legacy_counts = {
+        (row['pgp_num'], row['pgp_tema'], row['date_added']): row['cnt']
+        for row in LegacySong.objects.values('pgp_num', 'pgp_tema', 'date_added').annotate(cnt=Count('id'))
+    }
 
     # LegacySong winners
     for legacy_song in LegacySong.objects.filter(pgp_plassering='1'):
         round_name = f"pGP#{legacy_song.pgp_num} - {legacy_song.pgp_tema}" if legacy_song.pgp_num else legacy_song.pgp_tema
+        p_count = legacy_counts.get((legacy_song.pgp_num, legacy_song.pgp_tema, legacy_song.date_added), 0)
+        pct = round(min(100, (p_count / total_players) * 100)) if total_players > 0 else 0
         winners.append(RoundWinner(
             round_name=round_name,
             organizer=legacy_song.pgp_arr,
@@ -93,11 +105,15 @@ def get_round_winners():
             song_title=legacy_song.song,
             spotify_url=legacy_song.spotify_url,
             winning_player_nickname=legacy_song.pgp_levert_av,
+            participant_count=p_count,
+            total_players=total_players,
+            participation_pct=pct,
         ))
 
     # Round winners
     latest_rounds = Round.objects.filter(round_finished=True).annotate(
-        num_voters=Count('song__vote', distinct=True)
+        num_voters=Count('song__vote', distinct=True),
+        num_participants=Count('song__player', distinct=True),
     ).filter(num_voters__gt=0).order_by('-start_date')
 
     for round_instance in latest_rounds:
@@ -122,6 +138,8 @@ def get_round_winners():
                 break
 
         if valid_winner:
+            p_count = round_instance.num_participants
+            pct = round(min(100, (p_count / total_players) * 100)) if total_players > 0 else 0
             winners.append(RoundWinner(
                 round_name=round_instance.name,
                 organizer=round_instance.organizer.player.nickname,
@@ -130,10 +148,13 @@ def get_round_winners():
                 song_title=valid_winner.title,
                 spotify_url=valid_winner.spotify_url,
                 winning_player_nickname=valid_winner.player.nickname,
+                participant_count=p_count,
+                total_players=total_players,
+                participation_pct=pct,
             ))
 
     # Sort winners by date_added (latest first)
-    winners.sort(key=lambda x: x.date_added, reverse=True)
+    winners.sort(key=lambda x: x.date_added or '', reverse=True)
 
     return winners
 

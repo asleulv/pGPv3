@@ -754,19 +754,29 @@ def get_winners_data():
     # Get the round winners data (this returns a list of namedtuples)
     winners = get_round_winners()
 
-    # Prepare the winners data for the response
-    return [
-        {
+    results = []
+    for winner in winners:
+        date_display = winner.date_added or ''
+        if date_display:
+            try:
+                parsed_date = datetime.strptime(date_display, '%Y-%m-%d').date()
+                date_display = date_format(parsed_date, 'j. F Y')
+            except ValueError:
+                pass
+        results.append({
             'round_name': winner.round_name,
             'organizer': winner.organizer,
             'date_added': winner.date_added,
+            'date_display': date_display,
             'artist': winner.artist,
             'song_title': winner.song_title,
             'spotify_url': winner.spotify_url,
             'winning_player_nickname': winner.winning_player_nickname,
-        }
-        for winner in winners
-    ]
+            'participant_count': winner.participant_count,
+            'total_players': winner.total_players,
+            'participation_pct': winner.participation_pct,
+        })
+    return results
 
 @login_required
 def round_winners_data_view(request):
